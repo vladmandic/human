@@ -39,9 +39,9 @@ It highlights functionality such as:
   safe against workers that exit  
 - `workersClose`: close workers in a pool  
   first request workers to exit then terminate after timeout
-- `match`: dispach a match job to a worker  
+- `match`: dispatch a match job to a worker  
   returns first match that satisfies `minThreshold`  
-  assigment to workers using round-robin  
+  assignment to workers using round-robin  
   since timing for each job is near-fixed and predictable  
 - `getDescriptor`: get descriptor array for a given id from a buffer
 - `fuzDescriptor`: small randomize descriptor content for harder match

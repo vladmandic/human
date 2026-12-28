@@ -12,7 +12,7 @@
 - `node-event`: Showcases usage of `Human` eventing to get notifications on processing
 - `node-similarity`: Compares two input images for similarity of detected faces
 - `process-folder`: Processing all images in input folder and creates output images  
-  interally used to generate samples gallery  
+  internally used to generate samples gallery  
 
 <br>
 

@@ -75,7 +75,7 @@ export class Human {
    */
   state: string;
 
-  /** currenty processed image tensor and canvas */
+  /** currently processed image tensor and canvas */
   process: { tensor: Tensor | null, canvas: AnyCanvas | null };
 
   /** Instance of TensorFlow/JS used by Human
@@ -89,7 +89,7 @@ export class Human {
 
   /** Draw helper classes that can draw detected objects on canvas using specified draw
    * - canvas: draws input to canvas
-   * - options: are global settings for all draw operations, can be overriden for each draw method {@link DrawOptions}
+   * - options: are global settings for all draw operations, can be overridden for each draw method {@link DrawOptions}
    * - face, body, hand, gesture, object, person: draws detected results as overlays on canvas
    */
   // draw: { canvas: typeof draw.canvas, face: typeof draw.face, body: typeof draw.body, hand: typeof draw.hand, gesture: typeof draw.gesture, object: typeof draw.object, person: typeof draw.person, all: typeof draw.all, options: DrawOptions };
@@ -118,9 +118,9 @@ export class Human {
    * - `error`: triggered on some errors
    */
   events: EventTarget | undefined;
-  /** Reference face triangualtion array of 468 points, used for triangle references between points */
+  /** Reference face triangulation array of 468 points, used for triangle references between points */
   faceTriangulation: number[];
-  /** Refernce UV map of 468 values, used for 3D mapping of the face mesh */
+  /** Reference UV map of 468 values, used for 3D mapping of the face mesh */
   faceUVMap: [number, number][];
   /** Performance object that contains values for all recently performed operations */
   performance: Record<string, number>; // perf members are dynamically defined as needed
@@ -129,7 +129,7 @@ export class Human {
   #checkSanity: boolean;
   // definition end
 
-  /** Constructor for **Human** library that is futher used for all operations
+  /** Constructor for **Human** library that is further used for all operations
    * @param userConfig - user configuration object {@link Config}
    */
   constructor(userConfig?: Partial<Config>) {
@@ -264,7 +264,7 @@ export class Human {
 
   /** Explicit backend initialization
    *  - Normally done implicitly during initial load phase
-   *  - Call to explictly register and initialize TFJS backend without any other operations
+   *  - Call to explicitly register and initialize TFJS backend without any other operations
    *  - Use when changing backend during runtime
    */
   async init(): Promise<void> {
@@ -341,7 +341,7 @@ export class Human {
   }
 
   /** Run detect with tensorflow profiling
-   * - result object will contain total exeuction time information for top-20 kernels
+   * - result object will contain total execution time information for top-20 kernels
    * - actual detection object can be accessed via `human.result`
   */
   async profile(input: Input, userConfig?: Partial<Config>): Promise<{ kernel: string, time: number, perc: number }[]> {
@@ -538,7 +538,7 @@ export class Human {
   }
 
   /** Helper function
-   * @param ms - sleep time in miliseconds
+   * @param ms - sleep time in milliseconds
    */
   async sleep(ms: number): Promise<void> { // eslint-disable-line class-methods-use-this
     return new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -546,10 +546,10 @@ export class Human {
 
   /** internal structure that keeps track of processed videos @hidden */
   #loops: Record<string, boolean> = {};
-  /** Continously detect video frames
+  /** Continuously detect video frames
    * @param element - HTMLVideoElement input
-   * @param run - boolean run continously or stop if already running, default true
-   * @param delay - number delay detection between frames for number of miliseconds, default 0
+   * @param run - boolean run continuously or stop if already running, default true
+   * @param delay - number delay detection between frames for number of milliseconds, default 0
    */
   async video(element: HTMLVideoElement, run: boolean = true, delay: number = 0) {
     if (run) {

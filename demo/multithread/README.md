@@ -3,7 +3,7 @@
 - **Browser** demo `multithread` & `worker`
   Runs each `human` module in a separate web worker for highest possible performance  
 - **NodeJS** demo `node-multiprocess` & `node-multiprocess-worker`  
-  Runs multiple parallel `human` by dispaching them to pool of pre-created worker processes  
+  Runs multiple parallel `human` by dispatching them to pool of pre-created worker processes  
 
 <br><hr><br>
 

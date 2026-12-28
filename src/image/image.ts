@@ -35,7 +35,7 @@ export function reset() {
 export function canvas(width: number, height: number): AnyCanvas {
   let c: AnyCanvas;
   if (env.browser) { // browser defines canvas object
-    if (env.worker) { // if runing in web  worker use OffscreenCanvas
+    if (env.worker) { // if running in web  worker use OffscreenCanvas
       if (typeof OffscreenCanvas === 'undefined') throw new Error('canvas error: attempted to run in web worker but OffscreenCanvas is not supported');
       c = new OffscreenCanvas(width, height);
     } else { // otherwise use DOM canvas

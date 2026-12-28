@@ -15,7 +15,7 @@ import { env } from '../util/env';
 
 let model: GraphModel;
 
-// internal state varaibles
+// internal state variables
 const outputNodes = ['fgr', 'pha', 'r1o', 'r2o', 'r3o', 'r4o'];
 const t: Record<string, Tensor> = {}; // contains input tensor and recurrent states
 let ratio = 0;

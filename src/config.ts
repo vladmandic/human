@@ -33,7 +33,7 @@ export interface FaceDetectorConfig extends GenericConfig {
   maxDetected: number,
   /** minimum confidence for a detected face before results are discarded */
   minConfidence: number,
-  /** minimum size in pixels of a detected face box before resutls are discared */
+  /** minimum size in pixels of a detected face box before results are discarded */
   minSize: number,
   /** minimum overlap between two detected faces before one is discarded */
   iouThreshold: number,
@@ -43,7 +43,7 @@ export interface FaceDetectorConfig extends GenericConfig {
   square: boolean,
   /** should child models perform on masked image of a face */
   mask: boolean,
-  /** should face detection return processed and cropped face tensor that can with an external model for addtional processing?
+  /** should face detection return processed and cropped face tensor that can with an external model for additional processing?
    * if enabled it must be manually deallocated to avoid memory leak */
   return: boolean,
 }
@@ -225,7 +225,7 @@ export interface FilterConfig {
   pixelate: number,
 }
 
-/** Controlls gesture detection */
+/** Controls gesture detection */
 export interface GestureConfig {
   /** is gesture detection enabled? */
   enabled: boolean,
@@ -283,7 +283,7 @@ export interface Config {
   */
   modelBasePath: string,
 
-  /** Cache models in IndexDB on first sucessfull load
+  /** Cache models in IndexDB on first successfull load
    * default: true if indexdb is available (browsers), false if its not (nodejs)
    */
   cacheModels: boolean,

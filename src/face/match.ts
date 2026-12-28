@@ -48,7 +48,7 @@ export function similarity(descriptor1: Descriptor, descriptor2: Descriptor, opt
 
 /** Matches given descriptor to a closest entry in array of descriptors
  * @param descriptor - face descriptor
- * @param descriptors - array of face descriptors to commpare given descriptor to
+ * @param descriptors - array of face descriptors to compare given descriptor to
  * @param options - see `similarity` method for options description
  * Returns
  * - `index` index array index where best match was found or -1 if no matches

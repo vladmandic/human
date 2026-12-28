@@ -33,8 +33,8 @@
       const canvas = document.getElementById('canvas'); // output canvas to draw both webcam and detection results
 
       async function drawLoop() { // main screen refresh loop
-        const interpolated = human.next(); // get smoothened result using last-known results which are continously updated based on input webcam video
-        human.draw.canvas(human.webcam.element, canvas); // draw webcam video to screen canvas // better than using procesed image as this loop happens faster than processing loop
+        const interpolated = human.next(); // get smoothed result using last-known results which are continuously updated based on input webcam video
+        human.draw.canvas(human.webcam.element, canvas); // draw webcam video to screen canvas // better than using processed image as this loop happens faster than processing loop
         await human.draw.all(canvas, interpolated); // draw labels, boxes, lines, etc.
         setTimeout(drawLoop, 30); // use to slow down refresh from max refresh rate to target of 1000/30 ~ 30 fps
       }
@@ -42,7 +42,7 @@
       async function main() { // main entry point
         document.getElementById('log').innerHTML = `human version: ${human.version} | tfjs version: ${human.tf.version['tfjs-core']}<br>platform: ${human.env.platform} | agent ${human.env.agent}`;
         await human.webcam.start({ crop: true }); // find webcam and start it
-        human.video(human.webcam.element); // instruct human to continously detect video frames
+        human.video(human.webcam.element); // instruct human to continuously detect video frames
         canvas.width = human.webcam.width; // set canvas resolution to input webcam native resolution
         canvas.height = human.webcam.height;
         canvas.onclick = async () => { // pause when clicked on screen and resume on next click

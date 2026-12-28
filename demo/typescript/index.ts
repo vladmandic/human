@@ -9,7 +9,7 @@
 
 import * as H from '../../dist/human.esm.js'; // equivalent of @vladmandic/Human
 
-const width = 1920; // used by webcam config as well as human maximum resultion // can be anything, but resolutions higher than 4k will disable internal optimizations
+const width = 1920; // used by webcam config as well as human maximum resolution // can be anything, but resolutions higher than 4k will disable internal optimizations
 
 const humanConfig: Partial<H.Config> = { // user configuration for human, used to fine-tune behavior
   debug: true,

@@ -94,7 +94,7 @@
 
 ### **3.0.4** 2023/01/29 mandic00@live.com
 
-- make naviator calls safe
+- make navigator calls safe
 - fix facedetector-only configs
 
 ### **3.0.3** 2023/01/07 mandic00@live.com
@@ -176,7 +176,7 @@
 
 ### **2.9.3** 2022/08/10 mandic00@live.com
 
-- rehault testing framework
+- rehaul testing framework
 - release refresh
 - add insightface
 
@@ -191,7 +191,7 @@
 - tflite experiments
 - add load monitor test
 - beta for upcoming major release
-- swtich to release version of tfjs
+- switch to release version of tfjs
 - placeholder for face contours
 - improve face compare in main demo
 - add webview support
@@ -377,7 +377,7 @@
 - compress samples
 - remove posenet from default package
 - enhanced movenet postprocessing
-- use transferrable buffer for worker messages
+- use transferable buffer for worker messages
 - add optional anti-spoofing module
 - add node-match advanced example using worker thread pool
 - package updates
@@ -1113,7 +1113,7 @@
 
 ### **0.5.1** 2020/10/30 mandic00@live.com
 
-- improve demo line continous draws
+- improve demo line continuous draws
 
 ### **0.4.10** 2020/10/30 mandic00@live.com
 

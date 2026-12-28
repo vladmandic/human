@@ -131,7 +131,7 @@ export interface HandResult {
   score: number,
   /** hand detection score */
   boxScore: number,
-  /** hand skelton score */
+  /** hand skeleton score */
   fingerScore: number,
   /** detected hand box */
   box: Box,

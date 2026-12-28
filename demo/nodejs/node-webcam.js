@@ -16,7 +16,7 @@ const tf = require('@tensorflow/tfjs-node'); // eslint-disable-line node/no-unpu
 const Human = require('../../dist/human.node.js'); // use this when using human in dev mode
 
 // options for node-webcam
-const tempFile = 'webcam-snap'; // node-webcam requires writting snapshot to a file, recommended to use tmpfs to avoid excessive disk writes
+const tempFile = 'webcam-snap'; // node-webcam requires writing snapshot to a file, recommended to use tmpfs to avoid excessive disk writes
 const optionsCamera = {
   callbackReturn: 'buffer', // this means whatever `fswebcam` writes to disk, no additional processing so it's fastest
   saveShots: false, // don't save processed frame to disk, note that temp file is still created by fswebcam thus recommendation for tmpfs

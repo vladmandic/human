@@ -361,7 +361,7 @@ const outputCanvas = document.getElementById('canvas-id');
 async function drawResults() {
   const interpolated = human.next(); // get smoothed result using last-known results
   human.draw.canvas(outputCanvas, human.webcam.element); // draw current webcam frame
-  human.draw.all(outputCanvas, interpolated); // draw the frame detectgion results
+  human.draw.all(outputCanvas, interpolated); // draw the frame detection results
   requestAnimationFrame(drawResults); // run draw loop
 }
 
@@ -395,7 +395,7 @@ Additionally, `HTMLVideoElement`, `HTMLMediaElement` can be a standard `<video>`
 ## Detailed Usage
 
 - [**Wiki Home**](https://github.com/vladmandic/human/wiki)
-- [**List of all available methods, properies and namespaces**](https://github.com/vladmandic/human/wiki/Usage)
+- [**List of all available methods, properties and namespaces**](https://github.com/vladmandic/human/wiki/Usage)
 - [**TypeDoc API Specification - Main class**](https://vladmandic.github.io/human/typedoc/classes/Human.html)
 - [**TypeDoc API Specification - Full**](https://vladmandic.github.io/human/typedoc/)
 

@@ -57,7 +57,7 @@ const ffmpegParams = [
   '-c:v', 'mjpeg', // use motion jpeg as output encoder
   '-pix_fmt', 'yuvj422p', // typical for mp4, may need different settings for some videos
   '-f', 'image2pipe', // pipe images as output
-  // '-vf', 'fps=5,scale=800:600', // optional video filter, do anything here such as process at fixed 5fps or resize to specific resulution
+  // '-vf', 'fps=5,scale=800:600', // optional video filter, do anything here such as process at fixed 5fps or resize to specific resolution
   'pipe:1', // output to unix pipe that is then captured by pipe2jpeg
 ];
 

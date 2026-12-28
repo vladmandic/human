@@ -39,9 +39,9 @@
   - Secondary platform: *Firefox*, *Safari*
 
 **NodeJS**:  
-  - Compatibile with *WASM* backend for executions on architectures where *tensorflow* binaries are not available  
+  - Compatible with *WASM* backend for executions on architectures where *tensorflow* binaries are not available  
   - Compatible with *tfjs-node* using software execution via *tensorflow* shared libraries  
-  - Compatible with *tfjs-node* using GPU-accelerated execution via *tensorflow* shared libraries and nVidia CUDA  
+  - Compatible with *tfjs-node* using GPU-accelerated execution via *tensorflow* shared libraries and NVIDIA CUDA  
   - Supported versions are from **14.x** to **22.x**  
   - NodeJS version **23.x** is not supported due to breaking changes and issues with `@tensorflow/tfjs`  
 
@@ -52,9 +52,9 @@
 - [NPM Link](https://www.npmjs.com/package/@vladmandic/human)
 ## Demos
 
-*Check out [**Simple Live Demo**](https://vladmandic.github.io/human/demo/typescript/index.html) fully annotated app as a good start starting point ([html](https://github.com/vladmandic/human/blob/main/demo/typescript/index.html))([code](https://github.com/vladmandic/human/blob/main/demo/typescript/index.ts))*  
+*Check out [**Simple Live Demo**](https://vladmandic.github.io/human/demo/typescript/index.html) fully annotated app as a good starting point ([html](https://github.com/vladmandic/human/blob/main/demo/typescript/index.html))([code](https://github.com/vladmandic/human/blob/main/demo/typescript/index.ts))*  
 
-*Check out [**Main Live Demo**](https://vladmandic.github.io/human/demo/index.html) app for advanced processing of of webcam, video stream or images static images with all possible tunable options*  
+*Check out [**Main Live Demo**](https://vladmandic.github.io/human/demo/index.html) app for advanced processing of webcam, video stream or static images with all possible tunable options*  
 
 - To start video detection, simply press *Play*  
 - To process images, simply drag & drop in your Browser window  
@@ -65,21 +65,21 @@
 
 
 - [**List of all Demo applications**](https://github.com/vladmandic/human/wiki/Demos)
-- [**Live Examples galery**](https://vladmandic.github.io/human/samples/index.html)
+- [**Live Examples gallery**](https://vladmandic.github.io/human/samples/index.html)
 
 ### Browser Demos
 
 *All browser demos are self-contained without any external dependencies*
 
 - **Full** [[*Live*]](https://vladmandic.github.io/human/demo/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo): Main browser demo app that showcases all Human capabilities
-- **Simple** [[*Live*]](https://vladmandic.github.io/human/demo/typescript/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/typescript): Simple demo in WebCam processing demo in TypeScript
+- **Simple** [[*Live*]](https://vladmandic.github.io/human/demo/typescript/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/typescript): Simple WebCam processing demo in TypeScript
 - **Embedded** [[*Live*]](https://vladmandic.github.io/human/demo/video/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/video/index.html): Even simpler demo with tiny code embedded in HTML file
 - **Face Detect** [[*Live*]](https://vladmandic.github.io/human/demo/facedetect/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/facedetect): Extract faces from images and processes details
 - **Face Match** [[*Live*]](https://vladmandic.github.io/human/demo/facematch/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/facematch): Extract faces from images, calculates face descriptors and similarities and matches them to known database
-- **Face ID** [[*Live*]](https://vladmandic.github.io/human/demo/faceid/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/faceid): Runs multiple checks to validate webcam input before performing face match to faces in IndexDB
+- **Face ID** [[*Live*]](https://vladmandic.github.io/human/demo/faceid/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/faceid): Runs multiple checks to validate webcam input before performing face match to faces in IndexedDB
 - **Multi-thread** [[*Live*]](https://vladmandic.github.io/human/demo/multithread/index.html) [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/multithread): Runs each Human module in a separate web worker for highest possible performance  
 - **NextJS** [[*Live*]](https://vladmandic.github.io/human-next/out/index.html) [[*Details*]](https://github.com/vladmandic/human-next): Use Human with TypeScript, NextJS and ReactJS
-- **ElectronJS** [[*Details*]](https://github.com/vladmandic/human-electron): Use Human with TypeScript and ElectonJS to create standalone cross-platform apps
+- **ElectronJS** [[*Details*]](https://github.com/vladmandic/human-electron): Use Human with TypeScript and ElectronJS to create standalone cross-platform apps
 - **3D Analysis with BabylonJS** [[*Live*]](https://vladmandic.github.io/human-motion/src/index.html) [[*Details*]](https://github.com/vladmandic/human-motion): 3D tracking and visualization of head, face, eye, body and hand
 - **VRM Virtual Model Tracking with Three.JS** [[*Live*]](https://vladmandic.github.io/human-three-vrm/src/human-vrm.html) [[*Details*]](https://github.com/vladmandic/human-three-vrm): VR model with head, face, eye, body and hand tracking  
 - **VRM Virtual Model Tracking with BabylonJS** [[*Live*]](https://vladmandic.github.io/human-bjs-vrm/src/index.html) [[*Details*]](https://github.com/vladmandic/human-bjs-vrm): VR model with head, face, eye, body and hand tracking  
@@ -96,7 +96,7 @@
 - **Events** [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/nodejs/node-event.js): Showcases usage of `Human` eventing to get notifications on processing
 - **Similarity** [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/nodejs/node-similarity.js): Compares two input images for similarity of detected faces
 - **Face Match** [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/facematch/node-match.js): Parallel processing of face **match** in multiple child worker threads
-- **Multiple Workers** [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/multithread/node-multiprocess.js): Runs multiple parallel `human` by dispaching them to pool of pre-created worker processes  
+- **Multiple Workers** [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/multithread/node-multiprocess.js): Runs multiple parallel `human` by dispatching them to pool of pre-created worker processes  
 - **Dynamic Load** [[*Details*]](https://github.com/vladmandic/human/tree/main/demo/nodejs): Loads Human dynamically with multiple different desired backends  
 
 ## Project pages
@@ -180,7 +180,7 @@ and optionally matches detected face with database of known people to guess thei
 [<img src="assets/screenshot-facematch.jpg" width="640"/>](assets/screenshot-facematch.jpg)
 
 2. **Face Detect:**  
-Extracts all detect faces from loaded images on-demand and highlights face details on a selected face  
+Extracts all detected faces from loaded images on-demand and highlights face details on a selected face  
 > [demo/facedetect](demo/facedetect/index.html)  
 
 [<img src="assets/screenshot-facedetect.jpg" width="640"/>](assets/screenshot-facedetect.jpg)
@@ -214,7 +214,7 @@ Performs validation check on a webcam input to detect a real face and matches it
 
 <br>
 
-**468-Point Face Mesh Defails:**  
+**468-Point Face Mesh Details:**  
 (view in full resolution to see keypoints)  
 
 [<img src="assets/facemesh.png" width="400"/>](assets/facemesh.png)
@@ -224,7 +224,7 @@ Performs validation check on a webcam input to detect a real face and matches it
 ## Quick Start
 
 Simply load `Human` (*IIFE version*) directly from a cloud CDN in your HTML file:  
-(pick one: `jsdelirv`, `unpkg` or `cdnjs`)
+(pick one: `jsDelivr`, `unpkg` or `cdnjs`)
 
 ```html
 <!DOCTYPE HTML>
@@ -325,7 +325,7 @@ async function detectVideo() {
 
 async function drawVideo() {
   if (result) { // check if result is available
-    const interpolated = human.next(result); // get smoothened result using last-known results
+    const interpolated = human.next(result); // get smoothed result using last-known results
     human.draw.all(outputCanvas, interpolated); // draw the frame
   }
   requestAnimationFrame(drawVideo); // run draw loop
@@ -343,7 +343,7 @@ const inputVideo = document.getElementById('video-id');
 const outputCanvas = document.getElementById('canvas-id');
 
 async function drawResults() {
-  const interpolated = human.next(); // get smoothened result using last-known results
+  const interpolated = human.next(); // get smoothed result using last-known results
   human.draw.all(outputCanvas, interpolated); // draw the frame
   requestAnimationFrame(drawResults); // run draw loop
 }
@@ -359,7 +359,7 @@ const human = new Human(); // create instance of Human
 const outputCanvas = document.getElementById('canvas-id');
 
 async function drawResults() {
-  const interpolated = human.next(); // get smoothened result using last-known results
+  const interpolated = human.next(); // get smoothed result using last-known results
   human.draw.canvas(outputCanvas, human.webcam.element); // draw current webcam frame
   human.draw.all(outputCanvas, interpolated); // draw the frame detectgion results
   requestAnimationFrame(drawResults); // run draw loop

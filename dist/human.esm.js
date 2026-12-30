@@ -33790,11 +33790,13 @@ async function check(instance, force = false) {
         if (instance.config.debug) log(`override: setting backend ${instance.config.backend}`);
       }
       if (instance.config.debug) log("setting backend:", [instance.config.backend]);
+      if (typeof nae !== "undefined") {
+        if (instance.config.debug) log("wasm path:", instance.config.wasmPath);
+        nae(instance.config.wasmPath, instance.config.wasmPlatformFetch);
+      }
       if (instance.config.backend === "wasm") {
         if (A().flagRegistry.CANVAS2D_WILL_READ_FREQUENTLY) A().set("CANVAS2D_WILL_READ_FREQUENTLY", true);
-        if (instance.config.debug) log("wasm path:", instance.config.wasmPath);
-        if (typeof nae !== "undefined") nae(instance.config.wasmPath, instance.config.wasmPlatformFetch);
-        else throw new Error("backend error: attempting to use wasm backend but wasm path is not set");
+        if (typeof nae === "undefined") throw new Error("backend error: attempting to use wasm backend but wasm path is not set");
         let mt2 = false;
         let simd = false;
         try {
@@ -46394,7 +46396,7 @@ async function warmup(instance, userConfig) {
 var _numTensors, _analyzeMemoryLeaks, _checkSanity, _sanity, _loops;
 var Human = class {
   // definition end
-  /** Constructor for **Human** library that is futher used for all operations
+  /** Constructor for **Human** library that is further used for all operations
    * @param userConfig - user configuration object {@link Config}
    */
   constructor(userConfig) {
@@ -46413,7 +46415,7 @@ var Human = class {
      * - Progresses through: 'config', 'check', 'backend', 'load', 'run:<model>', 'idle'
      */
     __publicField(this, "state");
-    /** currenty processed image tensor and canvas */
+    /** currently processed image tensor and canvas */
     __publicField(this, "process");
     /** Instance of TensorFlow/JS used by Human
      *  - Can be embedded or externally provided
@@ -46424,7 +46426,7 @@ var Human = class {
     __publicField(this, "env", env);
     /** Draw helper classes that can draw detected objects on canvas using specified draw
      * - canvas: draws input to canvas
-     * - options: are global settings for all draw operations, can be overriden for each draw method {@link DrawOptions}
+     * - options: are global settings for all draw operations, can be overridden for each draw method {@link DrawOptions}
      * - face, body, hand, gesture, object, person: draws detected results as overlays on canvas
      */
     // draw: { canvas: typeof draw.canvas, face: typeof draw.face, body: typeof draw.body, hand: typeof draw.hand, gesture: typeof draw.gesture, object: typeof draw.object, person: typeof draw.person, all: typeof draw.all, options: DrawOptions };
@@ -46450,9 +46452,9 @@ var Human = class {
      * - `error`: triggered on some errors
      */
     __publicField(this, "events");
-    /** Reference face triangualtion array of 468 points, used for triangle references between points */
+    /** Reference face triangulation array of 468 points, used for triangle references between points */
     __publicField(this, "faceTriangulation");
-    /** Refernce UV map of 468 values, used for 3D mapping of the face mesh */
+    /** Reference UV map of 468 values, used for 3D mapping of the face mesh */
     __publicField(this, "faceUVMap");
     /** Performance object that contains values for all recently performed operations */
     __publicField(this, "performance");
@@ -46583,7 +46585,7 @@ var Human = class {
   }
   /** Explicit backend initialization
    *  - Normally done implicitly during initial load phase
-   *  - Call to explictly register and initialize TFJS backend without any other operations
+   *  - Call to explicitly register and initialize TFJS backend without any other operations
    *  - Use when changing backend during runtime
    */
   async init() {
@@ -46643,7 +46645,7 @@ var Human = class {
     return res;
   }
   /** Run detect with tensorflow profiling
-   * - result object will contain total exeuction time information for top-20 kernels
+   * - result object will contain total execution time information for top-20 kernels
    * - actual detection object can be accessed via `human.result`
   */
   async profile(input, userConfig) {
@@ -46808,17 +46810,17 @@ var Human = class {
     });
   }
   /** Helper function
-   * @param ms - sleep time in miliseconds
+   * @param ms - sleep time in milliseconds
    */
   async sleep(ms2) {
     return new Promise((resolve) => {
       setTimeout(resolve, ms2);
     });
   }
-  /** Continously detect video frames
+  /** Continuously detect video frames
    * @param element - HTMLVideoElement input
-   * @param run - boolean run continously or stop if already running, default true
-   * @param delay - number delay detection between frames for number of miliseconds, default 0
+   * @param run - boolean run continuously or stop if already running, default true
+   * @param delay - number delay detection between frames for number of milliseconds, default 0
    */
   async video(element, run = true, delay = 0) {
     if (run) {

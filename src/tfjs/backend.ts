@@ -146,13 +146,21 @@ export async function check(instance: Human, force = false) {
 
       if (instance.config.debug) log('setting backend:', [instance.config.backend]);
 
+      // customize wasm paths
+      // apply wasm path for any backend (not only when backend is set to wasm):
+      // tfjs can internally fall back to wasm backend if initialization of another backend fails,
+      // in which case wasm path must already be configured
+      // <https://github.com/vladmandic/human/issues/530>
+      if (typeof tf.setWasmPaths !== 'undefined') {
+        if (instance.config.debug) log('wasm path:', instance.config.wasmPath);
+        tf.setWasmPaths(instance.config.wasmPath, instance.config.wasmPlatformFetch);
+      }
+
       // customize wasm
       if (instance.config.backend === 'wasm') {
         // @ts-ignore private property
         if (tf.env().flagRegistry.CANVAS2D_WILL_READ_FREQUENTLY) tf.env().set('CANVAS2D_WILL_READ_FREQUENTLY', true);
-        if (instance.config.debug) log('wasm path:', instance.config.wasmPath);
-        if (typeof tf.setWasmPaths !== 'undefined') tf.setWasmPaths(instance.config.wasmPath, instance.config.wasmPlatformFetch);
-        else throw new Error('backend error: attempting to use wasm backend but wasm path is not set');
+        if (typeof tf.setWasmPaths === 'undefined') throw new Error('backend error: attempting to use wasm backend but wasm path is not set');
         let mt = false;
         let simd = false;
         try {

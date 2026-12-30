@@ -101,7 +101,8 @@ export declare interface Config {
      * default: `webgl` for browser and `tensorflow` for nodejs
      */
     backend: BackendEnum;
-    /** Path to *.wasm files if backend is set to `wasm`
+    /** Path to *.wasm files used by `wasm` backend
+     *  Applies to `wasm` backend also when tfjs falls back to it internally during backend initialization
      *
      * default: auto-detects to link to CDN `jsdelivr` when running in browser
      */
@@ -134,7 +135,7 @@ export declare interface Config {
      * default: `../models/` for browsers and `file://models/` for nodejs
      */
     modelBasePath: string;
-    /** Cache models in IndexDB on first sucessfull load
+    /** Cache models in IndexDB on first successfull load
      * default: true if indexdb is available (browsers), false if its not (nodejs)
      */
     cacheModels: boolean;
@@ -400,7 +401,7 @@ export declare interface FaceDetectorConfig extends GenericConfig {
     maxDetected: number;
     /** minimum confidence for a detected face before results are discarded */
     minConfidence: number;
-    /** minimum size in pixels of a detected face box before resutls are discared */
+    /** minimum size in pixels of a detected face box before results are discarded */
     minSize: number;
     /** minimum overlap between two detected faces before one is discarded */
     iouThreshold: number;
@@ -410,7 +411,7 @@ export declare interface FaceDetectorConfig extends GenericConfig {
     square: boolean;
     /** should child models perform on masked image of a face */
     mask: boolean;
-    /** should face detection return processed and cropped face tensor that can with an external model for addtional processing?
+    /** should face detection return processed and cropped face tensor that can with an external model for additional processing?
      * if enabled it must be manually deallocated to avoid memory leak */
     return: boolean;
 }
@@ -575,7 +576,7 @@ export declare interface FilterConfig {
 
 /** Matches given descriptor to a closest entry in array of descriptors
  * @param descriptor - face descriptor
- * @param descriptors - array of face descriptors to commpare given descriptor to
+ * @param descriptors - array of face descriptors to compare given descriptor to
  * @param options - see `similarity` method for options description
  * Returns
  * - `index` index array index where best match was found or -1 if no matches
@@ -613,7 +614,7 @@ export declare interface GenericConfig {
 /** draw detected gestures */
 declare function gesture(inCanvas: AnyCanvas, result: GestureResult[], drawOptions?: Partial<DrawOptions>): void;
 
-/** Controlls gesture detection */
+/** Controls gesture detection */
 export declare interface GestureConfig {
     /** is gesture detection enabled? */
     enabled: boolean;
@@ -676,7 +677,7 @@ export declare interface HandResult {
     score: number;
     /** hand detection score */
     boxScore: number;
-    /** hand skelton score */
+    /** hand skeleton score */
     fingerScore: number;
     /** detected hand box */
     box: Box;
@@ -725,7 +726,7 @@ declare class Human {
      * - Progresses through: 'config', 'check', 'backend', 'load', 'run:<model>', 'idle'
      */
     state: string;
-    /** currenty processed image tensor and canvas */
+    /** currently processed image tensor and canvas */
     process: {
         tensor: Tensor | null;
         canvas: AnyCanvas | null;
@@ -739,7 +740,7 @@ declare class Human {
     env: Env;
     /** Draw helper classes that can draw detected objects on canvas using specified draw
      * - canvas: draws input to canvas
-     * - options: are global settings for all draw operations, can be overriden for each draw method {@link DrawOptions}
+     * - options: are global settings for all draw operations, can be overridden for each draw method {@link DrawOptions}
      * - face, body, hand, gesture, object, person: draws detected results as overlays on canvas
      */
     draw: typeof draw;
@@ -764,13 +765,13 @@ declare class Human {
      * - `error`: triggered on some errors
      */
     events: EventTarget | undefined;
-    /** Reference face triangualtion array of 468 points, used for triangle references between points */
+    /** Reference face triangulation array of 468 points, used for triangle references between points */
     faceTriangulation: number[];
-    /** Refernce UV map of 468 values, used for 3D mapping of the face mesh */
+    /** Reference UV map of 468 values, used for 3D mapping of the face mesh */
     faceUVMap: [number, number][];
     /** Performance object that contains values for all recently performed operations */
     performance: Record<string, number>;
-    /** Constructor for **Human** library that is futher used for all operations
+    /** Constructor for **Human** library that is further used for all operations
      * @param userConfig - user configuration object {@link Config}
      */
     constructor(userConfig?: Partial<Config>);
@@ -813,7 +814,7 @@ declare class Human {
     compare(firstImageTensor: Tensor, secondImageTensor: Tensor): Promise<number>;
     /** Explicit backend initialization
      *  - Normally done implicitly during initial load phase
-     *  - Call to explictly register and initialize TFJS backend without any other operations
+     *  - Call to explicitly register and initialize TFJS backend without any other operations
      *  - Use when changing backend during runtime
      */
     init(): Promise<void>;
@@ -844,7 +845,7 @@ declare class Human {
      */
     warmup(userConfig?: Partial<Config>): Promise<Result | undefined>;
     /** Run detect with tensorflow profiling
-     * - result object will contain total exeuction time information for top-20 kernels
+     * - result object will contain total execution time information for top-20 kernels
      * - actual detection object can be accessed via `human.result`
      */
     profile(input: Input, userConfig?: Partial<Config>): Promise<{
@@ -864,13 +865,13 @@ declare class Human {
      */
     detect(input: Input, userConfig?: Partial<Config>): Promise<Result>;
     /** Helper function
-     * @param ms - sleep time in miliseconds
+     * @param ms - sleep time in milliseconds
      */
     sleep(ms: number): Promise<void>;
-    /** Continously detect video frames
+    /** Continuously detect video frames
      * @param element - HTMLVideoElement input
-     * @param run - boolean run continously or stop if already running, default true
-     * @param delay - number delay detection between frames for number of miliseconds, default 0
+     * @param run - boolean run continuously or stop if already running, default true
+     * @param delay - number delay detection between frames for number of milliseconds, default 0
      */
     video(element: HTMLVideoElement, run?: boolean, delay?: number): Promise<void>;
 }

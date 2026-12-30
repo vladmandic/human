@@ -43,18 +43,5 @@
   "nanodet": 7574558,
   "posenet": 5032780,
   "rvm": 3739355,
-  "selfie": 212886,
-  "anti-spoofing": 853098,
-  "efficientpose-i-lite": 2269064,
-  "efficientpose-ii-lite": 5651240,
-  "efficientpose-iv": 25643252,
-  "insightface-efficientnet-b0": 13013224,
-  "insightface-ghostnet-strides1": 8093408,
-  "insightface-ghostnet-strides2": 8049584,
-  "insightface-mobilenet-emore": 6938536,
-  "insightface-mobilenet-swish": 12168584,
-  "nanodet-e": 12319156,
-  "nanodet-g": 7574558,
-  "nanodet-m": 1887474,
-  "nanodet-t": 5294216
+  "selfie": 212886
 }

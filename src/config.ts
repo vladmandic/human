@@ -244,7 +244,8 @@ export interface Config {
   */
   backend: BackendEnum,
 
-  /** Path to *.wasm files if backend is set to `wasm`
+  /** Path to *.wasm files used by `wasm` backend
+   *  Applies to `wasm` backend also when tfjs falls back to it internally during backend initialization
    *
    * default: auto-detects to link to CDN `jsdelivr` when running in browser
   */

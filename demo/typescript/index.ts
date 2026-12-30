@@ -77,7 +77,7 @@ async function drawLoop() { // main screen refresh loop
     human.draw.canvas(processed.canvas as HTMLCanvasElement, dom.canvas);
 
     const opt: Partial<H.DrawOptions> = { bodyLabels: `person confidence [score] and ${human.result?.body?.[0]?.keypoints.length} keypoints` };
-    await human.draw.all(dom.canvas, interpolated, opt); // draw labels, boxes, lines, etc.
+    human.draw.all(dom.canvas, interpolated, opt); // draw labels, boxes, lines, etc.
     perf(interpolated.performance); // write performance data
   }
   const now = human.now();

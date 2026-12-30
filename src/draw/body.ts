@@ -1,5 +1,5 @@
 import { mergeDeep } from '../util/util';
-import { getCanvasContext, rect, point, curves, colorDepth, replace, labels } from './primitives';
+import { getCanvasContext, rect, point, curves, replace, labels } from './primitives';
 import { options } from './options';
 import type { BodyResult } from '../result';
 import type { AnyCanvas, DrawOptions } from '../exports';
@@ -28,8 +28,7 @@ export function body(inCanvas: AnyCanvas, result: BodyResult[], drawOptions?: Pa
     if (localOptions.drawPoints && result[i].keypoints) {
       for (let pt = 0; pt < result[i].keypoints.length; pt++) {
         if (!result[i].keypoints[pt].score || (result[i].keypoints[pt].score === 0)) continue;
-        ctx.fillStyle = colorDepth(result[i].keypoints[pt].position[2], localOptions);
-        point(ctx, result[i].keypoints[pt].position[0], result[i].keypoints[pt].position[1], 0, localOptions);
+        point(ctx, result[i].keypoints[pt].position[0], result[i].keypoints[pt].position[1], result[i].keypoints[pt].position[2], localOptions);
       }
     }
     if (localOptions.drawLabels && (localOptions.bodyPartLabels?.length > 0) && result[i].keypoints) {

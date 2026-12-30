@@ -29,13 +29,13 @@ export function hand(inCanvas: AnyCanvas, result: HandResult[], drawOptions?: Pa
     if (localOptions.drawPoints) {
       if (h.keypoints && h.keypoints.length > 0) {
         for (const pt of h.keypoints) {
-          ctx.fillStyle = colorDepth(pt[2], localOptions);
-          point(ctx, pt[0], pt[1], 0, localOptions);
+          point(ctx, pt[0], pt[1], pt[2], localOptions);
         }
       }
     }
     if (localOptions.drawLabels && h.annotations && (localOptions.fingerLabels?.length > 0)) {
       for (const [part, pt] of Object.entries(h.annotations)) {
+        if (!pt || pt.length === 0) continue;
         let l = localOptions.fingerLabels.slice();
         l = replace(l, '[label]', part);
         labels(ctx, l, pt[pt.length - 1][0], pt[pt.length - 1][1], localOptions);
@@ -47,7 +47,7 @@ export function hand(inCanvas: AnyCanvas, result: HandResult[], drawOptions?: Pa
         for (let i = 0; i < part.length; i++) {
           ctx.beginPath();
           const z = part[i][2] || 0;
-          ctx.strokeStyle = colorDepth(i * z, localOptions);
+          ctx.strokeStyle = colorDepth(z, localOptions);
           ctx.moveTo(part[i > 0 ? i - 1 : 0][0], part[i > 0 ? i - 1 : 0][1]);
           ctx.lineTo(part[i][0], part[i][1]);
           ctx.stroke();

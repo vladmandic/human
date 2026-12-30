@@ -129,7 +129,7 @@ export class HandPipeline {
         tf.dispose(handImage);
         const confidence = (await confidenceT.data())[0];
         tf.dispose(confidenceT);
-        if (confidence >= config.hand.minConfidence / 4) {
+        if (confidence >= (config.hand.minConfidence || 0) / 4) {
           const keypointsReshaped = tf.reshape(keypoints, [-1, 3]);
           const rawCoords = await keypointsReshaped.array();
           tf.dispose(keypoints);
@@ -146,9 +146,9 @@ export class HandPipeline {
           };
           hands.push(result);
         } else {
+          tf.dispose(keypoints);
           this.storedBoxes[i] = null;
         }
-        tf.dispose(keypoints);
       } else {
         // const enlarged = box.enlargeBox(box.squarifyBox(box.shiftBox(currentBox, HAND_BOX_SHIFT_VECTOR)), handBoxEnlargeFactor);
         const enlarged = util.enlargeBox(util.squarifyBox(currentBox), handBoxEnlargeFactor);

@@ -31837,7 +31837,7 @@ var now = () => {
 };
 function validate(defaults, config3, parent = "config", msgs = []) {
   for (const key of Object.keys(config3)) {
-    if (typeof config3[key] === "object") {
+    if (config3[key] && typeof config3[key] === "object" && !Array.isArray(config3[key])) {
       validate(defaults[key], config3[key], key, msgs);
     } else {
       const defined = defaults && typeof defaults[key] !== "undefined";
@@ -32735,6 +32735,7 @@ function reset() {
   last.inputSum = 0;
   last.cacheDiff = 1;
   last.sumMethod = 0;
+  if (last.inputTensor) Ot(last.inputTensor);
   last.inputTensor = void 0;
 }
 function canvas(width, height) {
@@ -32863,7 +32864,6 @@ async function process2(input, config3, getTensor = true) {
       if (config3.filter.negative) fx2.add("negative");
       if (config3.filter.sepia) fx2.add("sepia");
       if (config3.filter.vintage) fx2.add("brownie");
-      if (config3.filter.sepia) fx2.add("sepia");
       if (config3.filter.kodachrome) fx2.add("kodachrome");
       if (config3.filter.technicolor) fx2.add("technicolor");
       if (config3.filter.polaroid) fx2.add("polaroid");
@@ -32903,7 +32903,7 @@ async function process2(input, config3, getTensor = true) {
       const tempData = tempCtx.getImageData(0, 0, targetWidth, targetHeight);
       depth = tempData.data.length / targetWidth / targetHeight;
       const arr = new Uint8Array(tempData.data.buffer);
-      pixels = ar(arr, [targetWidth, targetHeight, depth]);
+      pixels = ar(arr, [targetHeight, targetWidth, depth]);
     }
   }
   if (depth === 4) {
@@ -32947,7 +32947,7 @@ async function skip(config3, input) {
 async function compare(config3, input1, input2) {
   const t10 = {};
   if (!input1 || !input2 || input1.shape.length !== 4 || input1.shape.length !== input2.shape.length) {
-    if (!config3.debug) log("invalid input tensor or tensor shapes do not match:", input1.shape, input2.shape);
+    if (!config3.debug) log("invalid input tensor or tensor shapes do not match:", input1 == null ? void 0 : input1.shape, input2 == null ? void 0 : input2.shape);
     return 0;
   }
   if (input1.shape[0] !== 1 || input2.shape[0] !== 1 || input1.shape[3] !== 3 || input2.shape[3] !== 3) {
@@ -33190,17 +33190,20 @@ var WebCam = class {
       if (((_a = this.config) == null ? void 0 : _a.width) > 0) requestedConstraints.video.width = { ideal: this.config.width };
       if (((_b = this.config) == null ? void 0 : _b.height) > 0) requestedConstraints.video.height = { ideal: this.config.height };
       if (this.config.id) requestedConstraints.video.deviceId = this.config.id;
-      this.element.addEventListener("play", () => {
-        if (this.config.debug) log("webcam", "play");
-      });
-      this.element.addEventListener("pause", () => {
-        if (this.config.debug) log("webcam", "pause");
-      });
-      this.element.addEventListener("click", async () => {
-        if (!this.element || !this.stream) return;
-        if (this.element.paused) await this.element.play();
-        else this.element.pause();
-      });
+      if (!this.element.hasAttribute("data-human-webcam")) {
+        this.element.setAttribute("data-human-webcam", "true");
+        this.element.addEventListener("play", () => {
+          if (this.config.debug) log("webcam", "play");
+        });
+        this.element.addEventListener("pause", () => {
+          if (this.config.debug) log("webcam", "pause");
+        });
+        this.element.addEventListener("click", async () => {
+          if (!this.element || !this.stream) return;
+          if (this.element.paused) await this.element.play();
+          else this.element.pause();
+        });
+      }
       if (!(navigator == null ? void 0 : navigator.mediaDevices)) {
         if (this.config.debug) log("webcam error", "no devices");
         return "webcam error: no devices";
@@ -33306,7 +33309,6 @@ var models_exports = {};
 __export(models_exports, {
   "affectnet-mobilenet": () => affectnet_mobilenet,
   age: () => age,
-  "anti-spoofing": () => anti_spoofing,
   antispoof: () => antispoof,
   blazeface: () => blazeface,
   "blazeface-back": () => blazeface_back,
@@ -33318,9 +33320,6 @@ __export(models_exports, {
   centernet: () => centernet,
   default: () => models_default,
   efficientpose: () => efficientpose,
-  "efficientpose-i-lite": () => efficientpose_i_lite,
-  "efficientpose-ii-lite": () => efficientpose_ii_lite,
-  "efficientpose-iv": () => efficientpose_iv,
   emotion: () => emotion,
   faceboxes: () => faceboxes,
   facemesh: () => facemesh,
@@ -33341,11 +33340,6 @@ __export(models_exports, {
   "handlandmark-sparse": () => handlandmark_sparse,
   handskeleton: () => handskeleton,
   handtrack: () => handtrack,
-  "insightface-efficientnet-b0": () => insightface_efficientnet_b0,
-  "insightface-ghostnet-strides1": () => insightface_ghostnet_strides1,
-  "insightface-ghostnet-strides2": () => insightface_ghostnet_strides2,
-  "insightface-mobilenet-emore": () => insightface_mobilenet_emore,
-  "insightface-mobilenet-swish": () => insightface_mobilenet_swish,
   iris: () => iris,
   liveness: () => liveness,
   meet: () => meet,
@@ -33356,10 +33350,6 @@ __export(models_exports, {
   "movenet-multipose": () => movenet_multipose,
   "movenet-thunder": () => movenet_thunder,
   nanodet: () => nanodet,
-  "nanodet-e": () => nanodet_e,
-  "nanodet-g": () => nanodet_g,
-  "nanodet-m": () => nanodet_m,
-  "nanodet-t": () => nanodet_t,
   posenet: () => posenet,
   rvm: () => rvm,
   selfie: () => selfie
@@ -33409,19 +33399,6 @@ var nanodet = 7574558;
 var posenet = 5032780;
 var rvm = 3739355;
 var selfie = 212886;
-var anti_spoofing = 853098;
-var efficientpose_i_lite = 2269064;
-var efficientpose_ii_lite = 5651240;
-var efficientpose_iv = 25643252;
-var insightface_efficientnet_b0 = 13013224;
-var insightface_ghostnet_strides1 = 8093408;
-var insightface_ghostnet_strides2 = 8049584;
-var insightface_mobilenet_emore = 6938536;
-var insightface_mobilenet_swish = 12168584;
-var nanodet_e = 12319156;
-var nanodet_g = 7574558;
-var nanodet_m = 1887474;
-var nanodet_t = 5294216;
 var models_default = {
   antispoof,
   blazeface,
@@ -33467,20 +33444,7 @@ var models_default = {
   nanodet,
   posenet,
   rvm,
-  selfie,
-  "anti-spoofing": anti_spoofing,
-  "efficientpose-i-lite": efficientpose_i_lite,
-  "efficientpose-ii-lite": efficientpose_ii_lite,
-  "efficientpose-iv": efficientpose_iv,
-  "insightface-efficientnet-b0": insightface_efficientnet_b0,
-  "insightface-ghostnet-strides1": insightface_ghostnet_strides1,
-  "insightface-ghostnet-strides2": insightface_ghostnet_strides2,
-  "insightface-mobilenet-emore": insightface_mobilenet_emore,
-  "insightface-mobilenet-swish": insightface_mobilenet_swish,
-  "nanodet-e": nanodet_e,
-  "nanodet-g": nanodet_g,
-  "nanodet-m": nanodet_m,
-  "nanodet-t": nanodet_t
+  selfie
 };
 
 // src/tfjs/load.ts
@@ -37889,8 +37853,8 @@ function drawGazeSpheres(f, ctx) {
   }
 }
 function drawGazeArrows(f, ctx) {
-  var _a;
-  if (localOptions.drawGaze && ((_a = f.rotation) == null ? void 0 : _a.gaze.strength) && f.rotation.gaze.bearing && f.annotations.leftEyeIris && f.annotations.rightEyeIris && f.annotations.leftEyeIris[0] && f.annotations.rightEyeIris[0]) {
+  var _a, _b;
+  if (localOptions.drawGaze && ((_a = f.rotation) == null ? void 0 : _a.gaze.strength) != null && ((_b = f.rotation) == null ? void 0 : _b.gaze.bearing) != null && f.annotations.leftEyeIris && f.annotations.rightEyeIris && f.annotations.leftEyeIris[0] && f.annotations.rightEyeIris[0]) {
     ctx.strokeStyle = "pink";
     ctx.fillStyle = "pink";
     const leftGaze = [
@@ -37986,8 +37950,7 @@ function body(inCanvas2, result, drawOptions) {
     if (localOptions2.drawPoints && result[i].keypoints) {
       for (let pt2 = 0; pt2 < result[i].keypoints.length; pt2++) {
         if (!result[i].keypoints[pt2].score || result[i].keypoints[pt2].score === 0) continue;
-        ctx.fillStyle = colorDepth(result[i].keypoints[pt2].position[2], localOptions2);
-        point(ctx, result[i].keypoints[pt2].position[0], result[i].keypoints[pt2].position[1], 0, localOptions2);
+        point(ctx, result[i].keypoints[pt2].position[0], result[i].keypoints[pt2].position[1], result[i].keypoints[pt2].position[2], localOptions2);
       }
     }
     if (localOptions2.drawLabels && ((_b = localOptions2.bodyPartLabels) == null ? void 0 : _b.length) > 0 && result[i].keypoints) {
@@ -38034,13 +37997,13 @@ function hand(inCanvas2, result, drawOptions) {
     if (localOptions2.drawPoints) {
       if (h.keypoints && h.keypoints.length > 0) {
         for (const pt2 of h.keypoints) {
-          ctx.fillStyle = colorDepth(pt2[2], localOptions2);
-          point(ctx, pt2[0], pt2[1], 0, localOptions2);
+          point(ctx, pt2[0], pt2[1], pt2[2], localOptions2);
         }
       }
     }
     if (localOptions2.drawLabels && h.annotations && ((_b = localOptions2.fingerLabels) == null ? void 0 : _b.length) > 0) {
       for (const [part, pt2] of Object.entries(h.annotations)) {
+        if (!pt2 || pt2.length === 0) continue;
         let l = localOptions2.fingerLabels.slice();
         l = replace(l, "[label]", part);
         labels(ctx, l, pt2[pt2.length - 1][0], pt2[pt2.length - 1][1], localOptions2);
@@ -38052,7 +38015,7 @@ function hand(inCanvas2, result, drawOptions) {
         for (let i = 0; i < part.length; i++) {
           ctx.beginPath();
           const z = part[i][2] || 0;
-          ctx.strokeStyle = colorDepth(i * z, localOptions2);
+          ctx.strokeStyle = colorDepth(z, localOptions2);
           ctx.moveTo(part[i > 0 ? i - 1 : 0][0], part[i > 0 ? i - 1 : 0][1]);
           ctx.lineTo(part[i][0], part[i][1]);
           ctx.stroke();
@@ -38178,22 +38141,18 @@ async function tensor(input, output) {
   if (!env.browser) return;
   await cT.toPixels(input, output);
 }
-async function all(inCanvas2, result, drawOptions) {
+function all(inCanvas2, result, drawOptions) {
   if (!(result == null ? void 0 : result.performance) || !inCanvas2) return null;
   const timeStamp = now();
   const localOptions2 = mergeDeep(options2, drawOptions);
-  const promise = Promise.all([
-    face(inCanvas2, result.face, localOptions2),
-    body(inCanvas2, result.body, localOptions2),
-    hand(inCanvas2, result.hand, localOptions2),
-    object(inCanvas2, result.object, localOptions2),
-    gesture(inCanvas2, result.gesture, localOptions2)
-    // gestures do not have buffering
-    // person(inCanvas, result.persons, localOptions); // already included above
-  ]);
+  face(inCanvas2, result.face, localOptions2);
+  body(inCanvas2, result.body, localOptions2);
+  hand(inCanvas2, result.hand, localOptions2);
+  object(inCanvas2, result.object, localOptions2);
+  gesture(inCanvas2, result.gesture, localOptions2);
   drawTime = env.perfadd ? drawTime + Math.round(now() - timeStamp) : Math.round(now() - timeStamp);
   result.performance.draw = drawTime;
-  return promise;
+  return null;
 }
 function init2() {
   options2.faceLabels = defaultLabels.face;
@@ -38469,7 +38428,7 @@ function prepareImage(input, size2, cropBox) {
   if (!((_a = input == null ? void 0 : input.shape) == null ? void 0 : _a[1]) || !((_b = input == null ? void 0 : input.shape) == null ? void 0 : _b[2])) return input;
   let final;
   if (cropBox) {
-    t10.cropped = eX.cropAndResize(input, [cropBox], [0], [input.shape[1], input.shape[2]]);
+    t10.cropped = eX.cropAndResize(input, [[cropBox[1], cropBox[0], cropBox[3], cropBox[2]]], [0], [input.shape[1], input.shape[2]]);
   }
   if (input.shape[1] !== input.shape[2]) {
     const height = [
@@ -38516,10 +38475,10 @@ function rescaleKeypoints(keypoints, outputSize2, cropBox) {
     const height = cropBox[3] - cropBox[1];
     for (const kpt4 of keypoints) {
       kpt4.positionRaw = [
-        kpt4.positionRaw[0] / height + cropBox[1],
-        // correct offset due to crop
-        kpt4.positionRaw[1] / width + cropBox[0],
-        // correct offset due to crop
+        kpt4.positionRaw[0] * width + cropBox[0],
+        // map from cropped to full image x space
+        kpt4.positionRaw[1] * height + cropBox[1],
+        // map from cropped to full image y space
         kpt4.positionRaw[2]
       ];
       kpt4.position = [
@@ -38733,8 +38692,9 @@ async function process3(res, outputShape, config3) {
   for (const id2 of Array.from(nms)) {
     const score = Math.trunc(100 * detections[0][id2][4]) / 100;
     const classVal = detections[0][id2][5];
-    if (Number.isNaN(classVal)) continue;
-    const label = labels2[classVal].label;
+    const labelDef = labels2[classVal];
+    if (Number.isNaN(classVal) || !labelDef) continue;
+    const label = labelDef.label;
     const [x, y8] = [
       detections[0][id2][0] / inputSize3,
       detections[0][id2][1] / inputSize3
@@ -38866,7 +38826,7 @@ async function predict3(image, config3) {
       const stack = fo(squeeze, 2);
       Ot(squeeze);
       for (let id2 = 0; id2 < stack.length; id2++) {
-        const [x8, y10, partScore] = await max2d(stack[id2], config3.body.minConfidence);
+        const [x, y8, partScore] = await max2d(stack[id2], config3.body.minConfidence);
         if (partScore > (config3.body.minConfidence || 0)) {
           cache2.keypoints.push({
             score: Math.round(100 * partScore) / 100,
@@ -38874,14 +38834,14 @@ async function predict3(image, config3) {
             positionRaw: [
               // normalized to 0..1
               // @ts-ignore model is not undefined here
-              x8 / model4.inputs[0].shape[2],
-              y10 / model4.inputs[0].shape[1]
+              x / model4.inputs[0].shape[2],
+              y8 / model4.inputs[0].shape[1]
             ],
             position: [
               // normalized to input image size
               // @ts-ignore model is not undefined here
-              Math.round(image.shape[2] * x8 / model4.inputs[0].shape[2]),
-              Math.round(image.shape[1] * y10 / model4.inputs[0].shape[1])
+              Math.round(image.shape[2] * x / model4.inputs[0].shape[2]),
+              Math.round(image.shape[1] * y8 / model4.inputs[0].shape[1])
             ]
           });
         }
@@ -38889,22 +38849,24 @@ async function predict3(image, config3) {
       stack.forEach((s) => Ot(s));
     }
     cache2.score = cache2.keypoints.reduce((prev, curr) => curr.score > prev ? curr.score : prev, 0);
-    const x = cache2.keypoints.map((a) => a.position[0]);
-    const y8 = cache2.keypoints.map((a) => a.position[1]);
-    cache2.box = [
-      Math.min(...x),
-      Math.min(...y8),
-      Math.max(...x) - Math.min(...x),
-      Math.max(...y8) - Math.min(...y8)
-    ];
-    const xRaw = cache2.keypoints.map((a) => a.positionRaw[0]);
-    const yRaw = cache2.keypoints.map((a) => a.positionRaw[1]);
-    cache2.boxRaw = [
-      Math.min(...xRaw),
-      Math.min(...yRaw),
-      Math.max(...xRaw) - Math.min(...xRaw),
-      Math.max(...yRaw) - Math.min(...yRaw)
-    ];
+    if (cache2.keypoints.length > 0) {
+      const x = cache2.keypoints.map((a) => a.position[0]);
+      const y8 = cache2.keypoints.map((a) => a.position[1]);
+      cache2.box = [
+        Math.min(...x),
+        Math.min(...y8),
+        Math.max(...x) - Math.min(...x),
+        Math.max(...y8) - Math.min(...y8)
+      ];
+      const xRaw = cache2.keypoints.map((a) => a.positionRaw[0]);
+      const yRaw = cache2.keypoints.map((a) => a.positionRaw[1]);
+      cache2.boxRaw = [
+        Math.min(...xRaw),
+        Math.min(...yRaw),
+        Math.max(...xRaw) - Math.min(...xRaw),
+        Math.max(...yRaw) - Math.min(...yRaw)
+      ];
+    }
     for (const [name, indexes] of Object.entries(connected2)) {
       const pt2 = [];
       for (let i = 0; i < indexes.length - 1; i++) {
@@ -39420,47 +39382,53 @@ async function predict4(input, config3) {
         Ot(face4.tensor);
         return faces;
       }
-      const results = model7.execute(face4.tensor);
-      const confidenceT = results.find((t10) => t10.shape[t10.shape.length - 1] === 1);
-      const faceConfidence = await confidenceT.data();
-      face4.faceScore = Math.round(100 * faceConfidence[0]) / 100;
-      if (face4.faceScore < (((_g2 = config3.face.detector) == null ? void 0 : _g2.minConfidence) || 1)) {
-        box.confidence = face4.faceScore;
-        if (config3.face.mesh["keepInvalid"]) {
-          face4.box = clampBox(box, input);
-          face4.boxRaw = getRawBox(box, input);
-          face4.size = box.size;
-          face4.score = face4.boxScore;
-          face4.mesh = box.landmarks;
-          face4.meshRaw = face4.mesh.map((pt2) => [pt2[0] / (input.shape[2] || 1), pt2[1] / (input.shape[1] || 1), (pt2[2] || 0) / size2]);
-          for (const key of Object.keys(blazeFaceLandmarks)) {
-            face4.annotations[key] = [face4.mesh[blazeFaceLandmarks[key]]];
+      let results = [];
+      try {
+        results = model7.execute(face4.tensor);
+        const confidenceT = results.find((t10) => t10.shape[t10.shape.length - 1] === 1);
+        const faceConfidence = await confidenceT.data();
+        face4.faceScore = Math.round(100 * faceConfidence[0]) / 100;
+        if (face4.faceScore < (((_g2 = config3.face.detector) == null ? void 0 : _g2.minConfidence) || 1)) {
+          box.confidence = face4.faceScore;
+          if (config3.face.mesh["keepInvalid"]) {
+            face4.box = clampBox(box, input);
+            face4.boxRaw = getRawBox(box, input);
+            face4.size = box.size;
+            face4.score = face4.boxScore;
+            face4.mesh = box.landmarks;
+            face4.meshRaw = face4.mesh.map((pt2) => [pt2[0] / (input.shape[2] || 1), pt2[1] / (input.shape[1] || 1), (pt2[2] || 0) / size2]);
+            for (const key of Object.keys(blazeFaceLandmarks)) {
+              face4.annotations[key] = [face4.mesh[blazeFaceLandmarks[key]]];
+            }
           }
+        } else {
+          const meshT = results.find((t10) => t10.shape[t10.shape.length - 1] === 1404);
+          const coordsReshaped = W(meshT, [-1, 3]);
+          let rawCoords = await coordsReshaped.array();
+          Ot(coordsReshaped);
+          if ((_h2 = config3.face.attention) == null ? void 0 : _h2.enabled) {
+            rawCoords = await augment(rawCoords, results);
+          } else if ((_i2 = config3.face.iris) == null ? void 0 : _i2.enabled) {
+            rawCoords = await augmentIris(rawCoords, face4.tensor, inputSize6, config3);
+          }
+          face4.mesh = transformRawCoords(rawCoords, box, angle, rotationMatrix, inputSize6);
+          face4.meshRaw = face4.mesh.map((pt2) => [pt2[0] / (input.shape[2] || 0), pt2[1] / (input.shape[1] || 0), (pt2[2] || 0) / size2]);
+          for (const key of Object.keys(meshAnnotations)) face4.annotations[key] = meshAnnotations[key].map((index2) => face4.mesh[index2]);
+          face4.score = face4.faceScore;
+          const calculatedBox = {
+            ...calculateFaceBox(face4.mesh, box),
+            confidence: box.confidence,
+            landmarks: box.landmarks,
+            size: box.size
+          };
+          face4.box = clampBox(calculatedBox, input);
+          face4.boxRaw = getRawBox(calculatedBox, input);
+          face4.size = calculatedBox.size;
+          newCache.push(calculatedBox);
         }
-      } else {
-        const meshT = results.find((t10) => t10.shape[t10.shape.length - 1] === 1404);
-        const coordsReshaped = W(meshT, [-1, 3]);
-        let rawCoords = await coordsReshaped.array();
-        Ot(coordsReshaped);
-        if ((_h2 = config3.face.attention) == null ? void 0 : _h2.enabled) {
-          rawCoords = await augment(rawCoords, results);
-        } else if ((_i2 = config3.face.iris) == null ? void 0 : _i2.enabled) {
-          rawCoords = await augmentIris(rawCoords, face4.tensor, inputSize6, config3);
-        }
-        face4.mesh = transformRawCoords(rawCoords, box, angle, rotationMatrix, inputSize6);
-        face4.meshRaw = face4.mesh.map((pt2) => [pt2[0] / (input.shape[2] || 0), pt2[1] / (input.shape[1] || 0), (pt2[2] || 0) / size2]);
-        for (const key of Object.keys(meshAnnotations)) face4.annotations[key] = meshAnnotations[key].map((index2) => face4.mesh[index2]);
-        face4.score = face4.faceScore;
-        const calculatedBox = {
-          ...calculateFaceBox(face4.mesh, box),
-          confidence: box.confidence,
-          landmarks: box.landmarks,
-          size: box.size
-        };
-        face4.box = clampBox(calculatedBox, input);
-        face4.boxRaw = getRawBox(calculatedBox, input);
-        face4.size = calculatedBox.size;
-        newCache.push(calculatedBox);
+      } catch (error) {
+        Ot([results, face4.tensor]);
+        throw error;
       }
       Ot(results);
     }
@@ -39621,7 +39589,9 @@ async function predict6(image, config3, idx, count2) {
       Ot(argmax);
       const ageT = resT.find((t10) => t10.shape[1] === 100);
       const all2 = await ageT.data();
-      obj.age = Math.round(all2[ageIdx - 1] > all2[ageIdx + 1] ? 10 * ageIdx - 100 * all2[ageIdx - 1] : 10 * ageIdx + 100 * all2[ageIdx + 1]) / 10;
+      const ageLow = Math.max(0, Math.min(ageIdx - 1, all2.length - 1));
+      const ageHigh = Math.max(0, Math.min(ageIdx + 1, all2.length - 1));
+      obj.age = Math.round(all2[ageLow] > all2[ageHigh] ? 10 * ageIdx - 100 * all2[ageLow] : 10 * ageIdx + 100 * all2[ageHigh]) / 10;
       if (Number.isNaN(gender2[0]) || Number.isNaN(all2[0])) log("faceres error:", { model: model9, result: resT });
       const desc = resT.find((t10) => t10.shape[1] === 1024);
       const descriptor = desc ? await desc.data() : [];
@@ -40110,142 +40080,147 @@ var detectFace = async (instance, input) => {
       log("Face object is disposed:", faces[i].tensor);
       continue;
     }
-    if ((_a = instance.config.face.detector) == null ? void 0 : _a.mask) {
-      const masked = await mask(faces[i]);
+    try {
+      if ((_a = instance.config.face.detector) == null ? void 0 : _a.mask) {
+        const masked = await mask(faces[i]);
+        Ot(faces[i].tensor);
+        if (masked) faces[i].tensor = masked;
+      }
+      const rotation = faces[i].mesh && faces[i].mesh.length > 200 ? calculateFaceAngle(faces[i], [input.shape[2], input.shape[1]]) : null;
+      instance.analyze("Start Emotion:");
+      if (instance.config.async) {
+        emotionRes = ((_b = instance.config.face.emotion) == null ? void 0 : _b.enabled) ? predict5(faces[i].tensor || ar([]), instance.config, i, faces.length) : [];
+      } else {
+        instance.state = "run:emotion";
+        timeStamp = now();
+        emotionRes = ((_c2 = instance.config.face.emotion) == null ? void 0 : _c2.enabled) ? await predict5(faces[i].tensor || ar([]), instance.config, i, faces.length) : [];
+        instance.performance.emotion = env.perfadd ? (instance.performance.emotion || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
+      }
+      instance.analyze("End Emotion:");
+      instance.analyze("Start AntiSpoof:");
+      if (instance.config.async) {
+        antispoofRes = ((_d2 = instance.config.face.antispoof) == null ? void 0 : _d2.enabled) ? predict7(faces[i].tensor || ar([]), instance.config, i, faces.length) : 0;
+      } else {
+        instance.state = "run:antispoof";
+        timeStamp = now();
+        antispoofRes = ((_e = instance.config.face.antispoof) == null ? void 0 : _e.enabled) ? await predict7(faces[i].tensor || ar([]), instance.config, i, faces.length) : 0;
+        instance.performance.antispoof = env.perfadd ? (instance.performance.antispoof || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
+      }
+      instance.analyze("End AntiSpoof:");
+      instance.analyze("Start Liveness:");
+      if (instance.config.async) {
+        livenessRes = ((_f2 = instance.config.face.liveness) == null ? void 0 : _f2.enabled) ? predict8(faces[i].tensor || ar([]), instance.config, i, faces.length) : 0;
+      } else {
+        instance.state = "run:liveness";
+        timeStamp = now();
+        livenessRes = ((_g2 = instance.config.face.liveness) == null ? void 0 : _g2.enabled) ? await predict8(faces[i].tensor || ar([]), instance.config, i, faces.length) : 0;
+        instance.performance.liveness = env.perfadd ? (instance.performance.liveness || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
+      }
+      instance.analyze("End Liveness:");
+      instance.analyze("Start GEAR:");
+      if (instance.config.async) {
+        gearRes = ((_h2 = instance.config.face.gear) == null ? void 0 : _h2.enabled) ? predict9(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+      } else {
+        instance.state = "run:gear";
+        timeStamp = now();
+        gearRes = ((_i2 = instance.config.face.gear) == null ? void 0 : _i2.enabled) ? await predict9(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+        instance.performance.gear = Math.trunc(now() - timeStamp);
+      }
+      instance.analyze("End GEAR:");
+      instance.analyze("Start SSRNet:");
+      if (instance.config.async) {
+        ageRes = ((_j2 = instance.config.face["ssrnet"]) == null ? void 0 : _j2.enabled) ? predict10(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+        genderRes = ((_k2 = instance.config.face["ssrnet"]) == null ? void 0 : _k2.enabled) ? predict11(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+      } else {
+        instance.state = "run:ssrnet";
+        timeStamp = now();
+        ageRes = ((_l2 = instance.config.face["ssrnet"]) == null ? void 0 : _l2.enabled) ? await predict10(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+        genderRes = ((_m = instance.config.face["ssrnet"]) == null ? void 0 : _m.enabled) ? await predict11(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+        instance.performance.ssrnet = Math.trunc(now() - timeStamp);
+      }
+      instance.analyze("End SSRNet:");
+      instance.analyze("Start MobileFaceNet:");
+      if (instance.config.async) {
+        mobilefacenetRes = ((_n2 = instance.config.face["mobilefacenet"]) == null ? void 0 : _n2.enabled) ? predict12(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+      } else {
+        instance.state = "run:mobilefacenet";
+        timeStamp = now();
+        mobilefacenetRes = ((_o2 = instance.config.face["mobilefacenet"]) == null ? void 0 : _o2.enabled) ? await predict12(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+        instance.performance.mobilefacenet = Math.trunc(now() - timeStamp);
+      }
+      instance.analyze("End MobileFaceNet:");
+      instance.analyze("Start InsightFace:");
+      if (instance.config.async) {
+        insightfaceRes = ((_p2 = instance.config.face["insightface"]) == null ? void 0 : _p2.enabled) ? predict13(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+      } else {
+        instance.state = "run:insightface";
+        timeStamp = now();
+        insightfaceRes = ((_q2 = instance.config.face["insightface"]) == null ? void 0 : _q2.enabled) ? await predict13(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
+        instance.performance.insightface = env.perfadd ? (instance.performance.insightface || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
+      }
+      instance.analyze("End InsightFace:");
+      instance.analyze("Start Description:");
+      if (instance.config.async) {
+        descRes = predict6(faces[i].tensor || ar([]), instance.config, i, faces.length);
+      } else {
+        instance.state = "run:description";
+        timeStamp = now();
+        descRes = await predict6(faces[i].tensor || ar([]), instance.config, i, faces.length);
+        instance.performance.description = env.perfadd ? (instance.performance.description || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
+      }
+      instance.analyze("End Description:");
+      if (instance.config.async) {
+        [ageRes, genderRes, emotionRes, mobilefacenetRes, insightfaceRes, descRes, gearRes, antispoofRes, livenessRes] = await Promise.all([ageRes, genderRes, emotionRes, mobilefacenetRes, insightfaceRes, descRes, gearRes, antispoofRes, livenessRes]);
+      }
+      instance.analyze("Finish Face:");
+      if (((_r2 = instance.config.face["ssrnet"]) == null ? void 0 : _r2.enabled) && ageRes && genderRes) {
+        descRes = {
+          ...descRes,
+          age: ageRes.age,
+          gender: genderRes.gender,
+          genderScore: genderRes.genderScore
+        };
+      }
+      if (((_s2 = instance.config.face.gear) == null ? void 0 : _s2.enabled) && gearRes) {
+        descRes = {
+          ...descRes,
+          age: gearRes.age,
+          gender: gearRes.gender,
+          genderScore: gearRes.genderScore,
+          race: gearRes.race
+        };
+      }
+      if (((_t = instance.config.face["mobilefacenet"]) == null ? void 0 : _t.enabled) && mobilefacenetRes) {
+        descRes.descriptor = mobilefacenetRes;
+      }
+      if (((_u2 = instance.config.face["insightface"]) == null ? void 0 : _u2.enabled) && insightfaceRes) {
+        descRes.descriptor = insightfaceRes;
+      }
+      const irisSize = ((_v2 = instance.config.face.iris) == null ? void 0 : _v2.enabled) ? calculateCameraDistance(faces[i], input.shape[2]) : 0;
+      const tensor2 = ((_w2 = instance.config.face.detector) == null ? void 0 : _w2.return) ? cc(faces[i].tensor) : null;
       Ot(faces[i].tensor);
-      if (masked) faces[i].tensor = masked;
-    }
-    const rotation = faces[i].mesh && faces[i].mesh.length > 200 ? calculateFaceAngle(faces[i], [input.shape[2], input.shape[1]]) : null;
-    instance.analyze("Start Emotion:");
-    if (instance.config.async) {
-      emotionRes = ((_b = instance.config.face.emotion) == null ? void 0 : _b.enabled) ? predict5(faces[i].tensor || ar([]), instance.config, i, faces.length) : [];
-    } else {
-      instance.state = "run:emotion";
-      timeStamp = now();
-      emotionRes = ((_c2 = instance.config.face.emotion) == null ? void 0 : _c2.enabled) ? await predict5(faces[i].tensor || ar([]), instance.config, i, faces.length) : [];
-      instance.performance.emotion = env.perfadd ? (instance.performance.emotion || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
-    }
-    instance.analyze("End Emotion:");
-    instance.analyze("Start AntiSpoof:");
-    if (instance.config.async) {
-      antispoofRes = ((_d2 = instance.config.face.antispoof) == null ? void 0 : _d2.enabled) ? predict7(faces[i].tensor || ar([]), instance.config, i, faces.length) : 0;
-    } else {
-      instance.state = "run:antispoof";
-      timeStamp = now();
-      antispoofRes = ((_e = instance.config.face.antispoof) == null ? void 0 : _e.enabled) ? await predict7(faces[i].tensor || ar([]), instance.config, i, faces.length) : 0;
-      instance.performance.antispoof = env.perfadd ? (instance.performance.antispoof || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
-    }
-    instance.analyze("End AntiSpoof:");
-    instance.analyze("Start Liveness:");
-    if (instance.config.async) {
-      livenessRes = ((_f2 = instance.config.face.liveness) == null ? void 0 : _f2.enabled) ? predict8(faces[i].tensor || ar([]), instance.config, i, faces.length) : 0;
-    } else {
-      instance.state = "run:liveness";
-      timeStamp = now();
-      livenessRes = ((_g2 = instance.config.face.liveness) == null ? void 0 : _g2.enabled) ? await predict8(faces[i].tensor || ar([]), instance.config, i, faces.length) : 0;
-      instance.performance.liveness = env.perfadd ? (instance.performance.antispoof || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
-    }
-    instance.analyze("End Liveness:");
-    instance.analyze("Start GEAR:");
-    if (instance.config.async) {
-      gearRes = ((_h2 = instance.config.face.gear) == null ? void 0 : _h2.enabled) ? predict9(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-    } else {
-      instance.state = "run:gear";
-      timeStamp = now();
-      gearRes = ((_i2 = instance.config.face.gear) == null ? void 0 : _i2.enabled) ? await predict9(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-      instance.performance.gear = Math.trunc(now() - timeStamp);
-    }
-    instance.analyze("End GEAR:");
-    instance.analyze("Start SSRNet:");
-    if (instance.config.async) {
-      ageRes = ((_j2 = instance.config.face["ssrnet"]) == null ? void 0 : _j2.enabled) ? predict10(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-      genderRes = ((_k2 = instance.config.face["ssrnet"]) == null ? void 0 : _k2.enabled) ? predict11(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-    } else {
-      instance.state = "run:ssrnet";
-      timeStamp = now();
-      ageRes = ((_l2 = instance.config.face["ssrnet"]) == null ? void 0 : _l2.enabled) ? await predict10(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-      genderRes = ((_m = instance.config.face["ssrnet"]) == null ? void 0 : _m.enabled) ? await predict11(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-      instance.performance.ssrnet = Math.trunc(now() - timeStamp);
-    }
-    instance.analyze("End SSRNet:");
-    instance.analyze("Start MobileFaceNet:");
-    if (instance.config.async) {
-      mobilefacenetRes = ((_n2 = instance.config.face["mobilefacenet"]) == null ? void 0 : _n2.enabled) ? predict12(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-    } else {
-      instance.state = "run:mobilefacenet";
-      timeStamp = now();
-      mobilefacenetRes = ((_o2 = instance.config.face["mobilefacenet"]) == null ? void 0 : _o2.enabled) ? await predict12(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-      instance.performance.mobilefacenet = Math.trunc(now() - timeStamp);
-    }
-    instance.analyze("End MobileFaceNet:");
-    instance.analyze("Start InsightFace:");
-    if (instance.config.async) {
-      insightfaceRes = ((_p2 = instance.config.face["insightface"]) == null ? void 0 : _p2.enabled) ? predict13(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-    } else {
-      instance.state = "run:mobilefacenet";
-      timeStamp = now();
-      insightfaceRes = ((_q2 = instance.config.face["insightface"]) == null ? void 0 : _q2.enabled) ? await predict13(faces[i].tensor || ar([]), instance.config, i, faces.length) : null;
-      instance.performance.mobilefacenet = Math.trunc(now() - timeStamp);
-    }
-    instance.analyze("End InsightFace:");
-    instance.analyze("Start Description:");
-    if (instance.config.async) {
-      descRes = predict6(faces[i].tensor || ar([]), instance.config, i, faces.length);
-    } else {
-      instance.state = "run:description";
-      timeStamp = now();
-      descRes = await predict6(faces[i].tensor || ar([]), instance.config, i, faces.length);
-      instance.performance.description = env.perfadd ? (instance.performance.description || 0) + Math.trunc(now() - timeStamp) : Math.trunc(now() - timeStamp);
-    }
-    instance.analyze("End Description:");
-    if (instance.config.async) {
-      [ageRes, genderRes, emotionRes, mobilefacenetRes, insightfaceRes, descRes, gearRes, antispoofRes, livenessRes] = await Promise.all([ageRes, genderRes, emotionRes, mobilefacenetRes, insightfaceRes, descRes, gearRes, antispoofRes, livenessRes]);
-    }
-    instance.analyze("Finish Face:");
-    if (((_r2 = instance.config.face["ssrnet"]) == null ? void 0 : _r2.enabled) && ageRes && genderRes) {
-      descRes = {
-        ...descRes,
-        age: ageRes.age,
-        gender: genderRes.gender,
-        genderScore: genderRes.genderScore
+      if (faces[i].tensor) delete faces[i].tensor;
+      const res = {
+        ...faces[i],
+        id: i
       };
+      if (descRes.age) res.age = descRes.age;
+      if (descRes.gender) res.gender = descRes.gender;
+      if (descRes.genderScore) res.genderScore = descRes.genderScore;
+      if (descRes.descriptor) res.embedding = descRes.descriptor;
+      if (descRes.race) res.race = descRes.race;
+      if (emotionRes) res.emotion = emotionRes;
+      if (antispoofRes) res.real = antispoofRes;
+      if (livenessRes) res.live = livenessRes;
+      if (irisSize > 0) res.distance = irisSize;
+      if (rotation) res.rotation = rotation;
+      if (tensor2) res.tensor = tensor2;
+      faceRes.push(res);
+      instance.analyze("End Face");
+    } catch (error) {
+      if (faces[i].tensor && !faces[i].tensor.isDisposedInternal) Ot(faces[i].tensor);
+      throw error;
     }
-    if (((_s2 = instance.config.face.gear) == null ? void 0 : _s2.enabled) && gearRes) {
-      descRes = {
-        ...descRes,
-        age: gearRes.age,
-        gender: gearRes.gender,
-        genderScore: gearRes.genderScore,
-        race: gearRes.race
-      };
-    }
-    if (((_t = instance.config.face["mobilefacenet"]) == null ? void 0 : _t.enabled) && mobilefacenetRes) {
-      descRes.descriptor = mobilefacenetRes;
-    }
-    if (((_u2 = instance.config.face["insightface"]) == null ? void 0 : _u2.enabled) && insightfaceRes) {
-      descRes.descriptor = insightfaceRes;
-    }
-    const irisSize = ((_v2 = instance.config.face.iris) == null ? void 0 : _v2.enabled) ? calculateCameraDistance(faces[i], input.shape[2]) : 0;
-    const tensor2 = ((_w2 = instance.config.face.detector) == null ? void 0 : _w2.return) ? cc(faces[i].tensor) : null;
-    Ot(faces[i].tensor);
-    if (faces[i].tensor) delete faces[i].tensor;
-    const res = {
-      ...faces[i],
-      id: i
-    };
-    if (descRes.age) res.age = descRes.age;
-    if (descRes.gender) res.gender = descRes.gender;
-    if (descRes.genderScore) res.genderScore = descRes.genderScore;
-    if (descRes.descriptor) res.embedding = descRes.descriptor;
-    if (descRes.race) res.race = descRes.race;
-    if (emotionRes) res.emotion = emotionRes;
-    if (antispoofRes) res.real = antispoofRes;
-    if (livenessRes) res.live = livenessRes;
-    if (irisSize > 0) res.distance = irisSize;
-    if (rotation) res.rotation = rotation;
-    if (tensor2) res.tensor = tensor2;
-    faceRes.push(res);
-    instance.analyze("End Face");
   }
   instance.analyze("End FaceMesh:");
   if (instance.config.async) {
@@ -43975,7 +43950,7 @@ var HandPipeline = class {
         Ot(handImage);
         const confidence = (await confidenceT.data())[0];
         Ot(confidenceT);
-        if (confidence >= config3.hand.minConfidence / 4) {
+        if (confidence >= (config3.hand.minConfidence || 0) / 4) {
           const keypointsReshaped = W(keypoints, [-1, 3]);
           const rawCoords = await keypointsReshaped.array();
           Ot(keypoints);
@@ -43992,9 +43967,9 @@ var HandPipeline = class {
           };
           hands.push(result);
         } else {
+          Ot(keypoints);
           this.storedBoxes[i] = null;
         }
-        Ot(keypoints);
       } else {
         const enlarged = enlargeBox2(squarifyBox2(currentBox), handBoxEnlargeFactor);
         const result = {
@@ -44055,19 +44030,21 @@ async function predict14(input, config3) {
       box[2] -= box[0];
       box[3] -= box[1];
       boxRaw = [box[0] / (input.shape[2] || 0), box[1] / (input.shape[1] || 0), box[2] / (input.shape[2] || 0), box[3] / (input.shape[1] || 0)];
-    } else {
-      box = predictions[i].box ? [
+    } else if (predictions[i].box) {
+      box = [
         Math.trunc(Math.max(0, predictions[i].box.topLeft[0])),
         Math.trunc(Math.max(0, predictions[i].box.topLeft[1])),
         Math.trunc(Math.min(input.shape[2] || 0, predictions[i].box.bottomRight[0]) - Math.max(0, predictions[i].box.topLeft[0])),
         Math.trunc(Math.min(input.shape[1] || 0, predictions[i].box.bottomRight[1]) - Math.max(0, predictions[i].box.topLeft[1]))
-      ] : [0, 0, 0, 0];
+      ];
       boxRaw = [
         predictions[i].box.topLeft[0] / (input.shape[2] || 0),
         predictions[i].box.topLeft[1] / (input.shape[1] || 0),
         (predictions[i].box.bottomRight[0] - predictions[i].box.topLeft[0]) / (input.shape[2] || 0),
         (predictions[i].box.bottomRight[1] - predictions[i].box.topLeft[1]) / (input.shape[1] || 0)
       ];
+    } else {
+      box = [0, 0, 0, 0];
     }
     const landmarks = analyze(keypoints);
     hands.push({
@@ -44106,6 +44083,7 @@ var modelOutputNodes = ["StatefulPartitionedCall/Postprocessor/Slice", "Stateful
 var inputSize7 = [[0, 0], [0, 0]];
 var classes = ["hand", "fist", "pinch", "point", "face", "tip", "pinchtip"];
 var faceIndex = 4;
+var labelClasses = classes.filter((_class, index2) => index2 !== faceIndex);
 var boxExpandFact = 1.6;
 var maxDetectorResolution = 512;
 var detectorExpandFact = 1.4;
@@ -44188,7 +44166,7 @@ async function detectHands(input, config3) {
     const boxRaw = scale(boxData, detectorExpandFact);
     const boxFull = [Math.trunc(boxData[0] * outputSize[0]), Math.trunc(boxData[1] * outputSize[1]), Math.trunc(boxData[2] * outputSize[0]), Math.trunc(boxData[3] * outputSize[1])];
     const score = scores[nmsIndex];
-    const label = classes[classNum[nmsIndex]];
+    const label = labelClasses[classNum[nmsIndex]];
     const hand3 = { id: id2++, score, box: boxFull, boxRaw, label };
     hands.push(hand3);
   }
@@ -44271,6 +44249,7 @@ async function predict15(input, config3) {
       }
     }
     for (let i = 0; i < cache4.hands.length; i++) {
+      if (cache4.hands[i].keypoints.length === 0) continue;
       const bbox = calc(cache4.hands[i].keypoints, outputSize);
       cache4.hands[i].box = bbox.box;
       cache4.hands[i].boxRaw = bbox.boxRaw;
@@ -44528,7 +44507,7 @@ __export(match_exports, {
   similarity: () => similarity
 });
 function distance(descriptor1, descriptor2, options4 = { order: 2, multiplier: 25 }) {
-  if (!descriptor1 || !descriptor1) return Number.MAX_SAFE_INTEGER;
+  if (!descriptor1 || !descriptor2 || descriptor1.length !== descriptor2.length) return Number.MAX_SAFE_INTEGER;
   let sum = 0;
   for (let i = 0; i < descriptor1.length; i++) {
     const diff = !options4.order || options4.order === 2 ? descriptor1[i] - descriptor2[i] : Math.abs(descriptor1[i] - descriptor2[i]);
@@ -44895,9 +44874,13 @@ async function predict18(image, config3) {
     const resizeT = eX.resizeBilinear(image, [inputSize9, inputSize9], false);
     const normT = je(resizeT, constants.tf255);
     const transposeT = mc(normT, [0, 3, 1, 2]);
-    let objectT;
-    if (config3.object.enabled) objectT = model19.execute(transposeT);
+    const objectT = config3.object.enabled ? model19.execute(transposeT) : null;
     lastTime15 = now();
+    if (!objectT) {
+      Ot([resizeT, normT, transposeT]);
+      resolve([]);
+      return;
+    }
     const obj = await process4(objectT, outputSize2, config3);
     last10 = obj;
     Ot([resizeT, normT, transposeT, ...objectT]);
@@ -44989,7 +44972,7 @@ function scalePoses(poses, [height, width], [inputResolutionHeight, inputResolut
       score,
       part,
       position: [Math.trunc(position.x * scaleX), Math.trunc(position.y * scaleY)],
-      positionRaw: [position.x / inputResolutionHeight, position.y / inputResolutionHeight]
+      positionRaw: [position.x / inputResolutionWidth, position.y / inputResolutionHeight]
     })),
     annotations: {}
   });
@@ -45218,7 +45201,7 @@ async function predict19(input, config3) {
   if (!(model20 == null ? void 0 : model20["executor"])) return [];
   const res = De(() => {
     if (!model20.inputs[0].shape) return [];
-    const resized = eX.resizeBilinear(input, [model20.inputs[0].shape[2], model20.inputs[0].shape[1]]);
+    const resized = eX.resizeBilinear(input, [model20.inputs[0].shape[1], model20.inputs[0].shape[2]]);
     const normalized = Te(je(Ue(resized, "float32"), 127.5), 1);
     const results = model20.execute(normalized, poseNetOutputs);
     const results3d = results.map((y8) => cc(y8, [0]));
@@ -45229,7 +45212,7 @@ async function predict19(input, config3) {
   for (const t10 of res) Ot(t10);
   const decoded = decode(buffers[0], buffers[1], buffers[2], buffers[3], config3.body.maxDetected, config3.body.minConfidence);
   if (!model20.inputs[0].shape) return [];
-  const scaled = scalePoses(decoded, [input.shape[1], input.shape[2]], [model20.inputs[0].shape[2], model20.inputs[0].shape[1]]);
+  const scaled = scalePoses(decoded, [input.shape[1], input.shape[2]], [model20.inputs[0].shape[1], model20.inputs[0].shape[2]]);
   return scaled;
 }
 async function load18(config3) {
@@ -45446,7 +45429,7 @@ var Models = class {
     for (const [model23, promise] of Object.entries(m)) {
       if (promise == null ? void 0 : promise["then"]) promise["then"]((val) => this.models[model23] = val);
     }
-    await Promise.all(Object.values(m));
+    await Promise.all(Object.values(m).filter((promise) => typeof (promise == null ? void 0 : promise["then"]) === "function"));
   }
   list() {
     const models3 = Object.keys(this.models).map((model23) => {
@@ -45491,13 +45474,13 @@ function join2(faces, bodies, hands, gestures, shape) {
       }
     }
     if (person2.body) {
+      const bodyCenter = person2.body.box[0] + person2.body.box[2] / 2;
       for (const hand3 of hands) {
-        if (hand3.box[0] + hand3.box[2] > person2.body.box[0] && hand3.box[0] + hand3.box[2] < person2.body.box[0] + person2.body.box[2] && hand3.box[1] + hand3.box[3] > person2.body.box[1] && hand3.box[1] + hand3.box[3] < person2.body.box[1] + person2.body.box[3]) {
-          if (person2.hands) person2.hands.left = hand3;
-        }
-        if (hand3.box[0] < person2.body.box[0] + person2.body.box[2] && hand3.box[0] > person2.body.box[0] && hand3.box[1] + hand3.box[3] > person2.body.box[1] && hand3.box[1] + hand3.box[3] < person2.body.box[1] + person2.body.box[3]) {
-          if (person2.hands) person2.hands.right = hand3;
-        }
+        const withinBody = hand3.box[0] + hand3.box[2] > person2.body.box[0] && hand3.box[0] + hand3.box[2] < person2.body.box[0] + person2.body.box[2] && hand3.box[1] + hand3.box[3] > person2.body.box[1] && hand3.box[1] + hand3.box[3] < person2.body.box[1] + person2.body.box[3];
+        if (!withinBody || !person2.hands) continue;
+        const handCenter = hand3.box[0] + hand3.box[2] / 2;
+        if (handCenter <= bodyCenter && !person2.hands.left) person2.hands.left = hand3;
+        else if (!person2.hands.right) person2.hands.right = hand3;
       }
     }
     for (const gesture2 of gestures) {
@@ -46308,6 +46291,10 @@ async function warmupCanvas(instance) {
         resolve(res);
       }
     };
+    img.onerror = () => {
+      log("Warmup: image load failed");
+      resolve(void 0);
+    };
     if (src) img.src = src;
     else resolve(void 0);
   });
@@ -46336,7 +46323,7 @@ async function runInference(instance) {
   else res = await warmupNode(instance);
   return res;
 }
-async function runCompile(instance) {
+function runCompile(instance) {
   var _a, _b, _c2, _d2;
   if (!A().flagRegistry.ENGINE_COMPILE_ONLY) return;
   const backendType = sk();
@@ -46365,7 +46352,7 @@ async function runCompile(instance) {
     }
     Ot(tensor2);
   }
-  const kernels = await webGLBackend["checkCompileCompletionAsync"]();
+  const kernels = webGLBackend["checkCompileCompletionAsync"]();
   webGLBackend["getUniformLocations"]();
   if (instance.config.debug) log("compile pass:", { models: compiledModels, kernels: kernels.length });
   A().set("ENGINE_COMPILE_ONLY", false);
@@ -46383,7 +46370,7 @@ async function warmup(instance, userConfig) {
   return new Promise(async (resolve) => {
     await instance.models.load();
     await Ime();
-    await runCompile(instance);
+    runCompile(instance);
     const res = await runInference(instance);
     const t12 = now();
     if (instance.config.debug) log("warmup", instance.config.warmup, Math.round(t12 - t02), "ms");
@@ -46393,7 +46380,7 @@ async function warmup(instance, userConfig) {
 }
 
 // src/human.ts
-var _numTensors, _analyzeMemoryLeaks, _checkSanity, _sanity, _loops;
+var _numTensors, _analyzeMemoryLeaks, _checkSanity, _origAutoBrightness, _sanity, _loops;
 var Human = class {
   // definition end
   /** Constructor for **Human** library that is further used for all operations
@@ -46462,6 +46449,7 @@ var Human = class {
     __privateAdd(this, _numTensors);
     __privateAdd(this, _analyzeMemoryLeaks);
     __privateAdd(this, _checkSanity);
+    __privateAdd(this, _origAutoBrightness);
     /** internal function to measure tensor leaks */
     __publicField(this, "analyze", (...msg) => {
       if (!__privateGet(this, _analyzeMemoryLeaks)) return;
@@ -46509,6 +46497,7 @@ var Human = class {
     __privateSet(this, _numTensors, 0);
     __privateSet(this, _analyzeMemoryLeaks, false);
     __privateSet(this, _checkSanity, false);
+    __privateSet(this, _origAutoBrightness, void 0);
     this.performance = {};
     this.events = typeof EventTarget !== "undefined" ? new EventTarget() : void 0;
     this.models = new Models(this);
@@ -46661,7 +46650,7 @@ var Human = class {
     const kernelArr = [];
     Object.entries(kernels).forEach((key) => kernelArr.push({ kernel: key[0], time: key[1], perc: 0 }));
     for (const kernel of kernelArr) {
-      kernel.perc = Math.round(1e3 * kernel.time / total) / 1e3;
+      kernel.perc = total > 0 ? Math.round(1e3 * kernel.time / total) / 1e3 : 0;
       kernel.time = Math.round(1e3 * kernel.time) / 1e3;
     }
     kernelArr.sort((a, b) => b.time - a.time);
@@ -46680,7 +46669,14 @@ var Human = class {
   */
   async detect(input, userConfig) {
     this.state = "detect";
-    return new Promise(async (resolve) => {
+    let resolveDetect;
+    const resultPromise = new Promise((_resolve) => {
+      resolveDetect = _resolve;
+    });
+    const resolve = (result) => {
+      if (resolveDetect) resolveDetect(result);
+    };
+    const detectAsync = async () => {
       var _a, _b, _c2, _d2, _e, _f2, _g2, _h2, _i2, _j2, _k2, _l2, _m, _n2, _o2, _p2, _q2, _r2, _s2, _t, _u2;
       this.state = "config";
       let timeStamp;
@@ -46690,7 +46686,9 @@ var Human = class {
       if (error) {
         log(error, input);
         this.emit("error");
+        this.state = "idle";
         resolve(empty(error));
+        return;
       }
       const timeStart = now();
       await this.load();
@@ -46709,7 +46707,8 @@ var Human = class {
       this.emit("image");
       timeStamp = now();
       this.config.skipAllowed = await skip(this.config, img.tensor);
-      this.config.filter.autoBrightness = (this.config.filter.autoBrightness || false) && this.config.skipAllowed;
+      if (__privateGet(this, _origAutoBrightness) === void 0) __privateSet(this, _origAutoBrightness, this.config.filter.autoBrightness || false);
+      this.config.filter.autoBrightness = __privateGet(this, _origAutoBrightness) && this.config.skipAllowed;
       if (!this.performance.totalFrames) this.performance.totalFrames = 0;
       if (!this.performance.cachedFrames) this.performance.cachedFrames = 0;
       this.performance.totalFrames++;
@@ -46807,7 +46806,16 @@ var Human = class {
       this.emit("detect");
       this.state = "idle";
       resolve(this.result);
+    };
+    detectAsync().catch((error) => {
+      log("detect error:", error instanceof Error ? error.message : error);
+      if (this.process.tensor && !this.process.tensor.isDisposed) Ot(this.process.tensor);
+      this.process = { tensor: null, canvas: null };
+      this.emit("error");
+      this.state = "idle";
+      resolve(empty(String(error)));
     });
+    return resultPromise;
   }
   /** Helper function
    * @param ms - sleep time in milliseconds
@@ -46840,6 +46848,7 @@ var Human = class {
 _numTensors = new WeakMap();
 _analyzeMemoryLeaks = new WeakMap();
 _checkSanity = new WeakMap();
+_origAutoBrightness = new WeakMap();
 _sanity = new WeakMap();
 _loops = new WeakMap();
 export {

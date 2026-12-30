@@ -105,7 +105,11 @@ async function runDemo(demo) {
       log.error(demo.cmd, ':', data.message || data);
     });
     child.on('close', (code) => {
-      status[demo.cmd].passed++;
+      if (code === 0) status[demo.cmd].passed++;
+      else {
+        status[demo.cmd].failed++;
+        failedMessages.push({ test: demo.cmd, data: ['failed', `exit code ${code}`] });
+      }
       resolve(code);
     });
     // child.stdout?.on('data', (data) => logStdIO(true, demo.cmd, data));

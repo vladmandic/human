@@ -89,54 +89,60 @@ export async function predict(input: Tensor4D, config: Config): Promise<FaceResu
         tf.dispose(face.tensor);
         return faces;
       }
-      const results = model.execute(face.tensor as Tensor) as Tensor[];
-      const confidenceT = results.find((t) => t.shape[t.shape.length - 1] === 1) as Tensor;
-      const faceConfidence = await confidenceT.data();
-      face.faceScore = Math.round(100 * faceConfidence[0]) / 100;
-      if (face.faceScore < (config.face.detector?.minConfidence || 1)) { // low confidence in detected mesh
-        box.confidence = face.faceScore; // reset confidence of cached box
-        if (config.face.mesh['keepInvalid']) {
-          face.box = util.clampBox(box, input);
-          face.boxRaw = util.getRawBox(box, input);
-          face.size = box.size;
-          face.score = face.boxScore;
-          face.mesh = box.landmarks;
-          face.meshRaw = face.mesh.map((pt) => [pt[0] / (input.shape[2] || 1), pt[1] / (input.shape[1] || 1), (pt[2] || 0) / size]);
-          for (const key of Object.keys(coords.blazeFaceLandmarks)) {
-            face.annotations[key] = [face.mesh[coords.blazeFaceLandmarks[key] as number]]; // add annotations
+      let results: Tensor[] = [];
+      try {
+        results = model.execute(face.tensor as Tensor) as Tensor[];
+        const confidenceT = results.find((t) => t.shape[t.shape.length - 1] === 1) as Tensor;
+        const faceConfidence = await confidenceT.data();
+        face.faceScore = Math.round(100 * faceConfidence[0]) / 100;
+        if (face.faceScore < (config.face.detector?.minConfidence || 1)) { // low confidence in detected mesh
+          box.confidence = face.faceScore; // reset confidence of cached box
+          if (config.face.mesh['keepInvalid']) {
+            face.box = util.clampBox(box, input);
+            face.boxRaw = util.getRawBox(box, input);
+            face.size = box.size;
+            face.score = face.boxScore;
+            face.mesh = box.landmarks;
+            face.meshRaw = face.mesh.map((pt) => [pt[0] / (input.shape[2] || 1), pt[1] / (input.shape[1] || 1), (pt[2] || 0) / size]);
+            for (const key of Object.keys(coords.blazeFaceLandmarks)) {
+              face.annotations[key] = [face.mesh[coords.blazeFaceLandmarks[key] as number]]; // add annotations
+            }
           }
-        }
-      } else {
-        const meshT = results.find((t) => t.shape[t.shape.length - 1] === 1404) as Tensor;
-        const coordsReshaped = tf.reshape(meshT, [-1, 3]);
-        let rawCoords = await coordsReshaped.array();
-        tf.dispose(coordsReshaped);
-        if (config.face.attention?.enabled) {
-          rawCoords = await attention.augment(rawCoords, results); // augment iris results using attention model results
-        } else if (config.face.iris?.enabled) {
-          rawCoords = await iris.augmentIris(rawCoords, face.tensor, inputSize, config); // run iris model and augment results
-        }
-        face.mesh = util.transformRawCoords(rawCoords, box, angle, rotationMatrix, inputSize); // get processed mesh
-        face.meshRaw = face.mesh.map((pt) => [pt[0] / (input.shape[2] || 0), pt[1] / (input.shape[1] || 0), (pt[2] || 0) / size]);
-        for (const key of Object.keys(coords.meshAnnotations)) face.annotations[key] = coords.meshAnnotations[key].map((index) => face.mesh[index]); // add annotations
-        face.score = face.faceScore;
-        const calculatedBox = {
-          ...util.calculateFaceBox(face.mesh, box),
-          confidence: box.confidence,
-          landmarks: box.landmarks,
-          size: box.size,
-        };
-        face.box = util.clampBox(calculatedBox, input);
-        face.boxRaw = util.getRawBox(calculatedBox, input);
-        face.size = calculatedBox.size;
-        /*
+        } else {
+          const meshT = results.find((t) => t.shape[t.shape.length - 1] === 1404) as Tensor;
+          const coordsReshaped = tf.reshape(meshT, [-1, 3]);
+          let rawCoords = await coordsReshaped.array();
+          tf.dispose(coordsReshaped);
+          if (config.face.attention?.enabled) {
+            rawCoords = await attention.augment(rawCoords, results); // augment iris results using attention model results
+          } else if (config.face.iris?.enabled) {
+            rawCoords = await iris.augmentIris(rawCoords, face.tensor, inputSize, config); // run iris model and augment results
+          }
+          face.mesh = util.transformRawCoords(rawCoords, box, angle, rotationMatrix, inputSize); // get processed mesh
+          face.meshRaw = face.mesh.map((pt) => [pt[0] / (input.shape[2] || 0), pt[1] / (input.shape[1] || 0), (pt[2] || 0) / size]);
+          for (const key of Object.keys(coords.meshAnnotations)) face.annotations[key] = coords.meshAnnotations[key].map((index) => face.mesh[index]); // add annotations
+          face.score = face.faceScore;
+          const calculatedBox = {
+            ...util.calculateFaceBox(face.mesh, box),
+            confidence: box.confidence,
+            landmarks: box.landmarks,
+            size: box.size,
+          };
+          face.box = util.clampBox(calculatedBox, input);
+          face.boxRaw = util.getRawBox(calculatedBox, input);
+          face.size = calculatedBox.size;
+          /*
         const contoursT = results.find((t) => t.shape[t.shape.length - 1] === 266) as Tensor;
         const contoursData = contoursT && await contoursT.data(); // 133 x 2d points
         face.contoursRaw = [];
         for (let j = 0; j < contoursData.length / 2; j++) face.contoursRaw.push([contoursData[2 * j + 0] / inputSize, contoursData[2 * j + 1] / inputSize]);
         face.contours = face.contoursRaw.map((c) => [Math.trunc((input.shape[2] || 1) * c[0]), Math.trunc((input.shape[1] || 1) * c[1])]);
         */
-        newCache.push(calculatedBox);
+          newCache.push(calculatedBox);
+        }
+      } catch (error) {
+        tf.dispose([results, face.tensor]); // dispose tensors if mesh inference or post-processing failed
+        throw error;
       }
       tf.dispose(results);
     }

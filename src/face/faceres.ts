@@ -98,7 +98,9 @@ export async function predict(image: Tensor4D, config: Config, idx: number, coun
       tf.dispose(argmax);
       const ageT = resT.find((t) => t.shape[1] === 100) as Tensor;
       const all = await ageT.data();
-      obj.age = Math.round(all[ageIdx - 1] > all[ageIdx + 1] ? 10 * ageIdx - 100 * all[ageIdx - 1] : 10 * ageIdx + 100 * all[ageIdx + 1]) / 10;
+      const ageLow = Math.max(0, Math.min(ageIdx - 1, all.length - 1)); // clamp boundary indexes to avoid undefined values
+      const ageHigh = Math.max(0, Math.min(ageIdx + 1, all.length - 1));
+      obj.age = Math.round(all[ageLow] > all[ageHigh] ? 10 * ageIdx - 100 * all[ageLow] : 10 * ageIdx + 100 * all[ageHigh]) / 10;
 
       if (Number.isNaN(gender[0]) || Number.isNaN(all[0])) log('faceres error:', { model, result: resT });
 

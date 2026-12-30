@@ -101,22 +101,24 @@ export async function predict(image: Tensor4D, config: Config): Promise<BodyResu
       stack.forEach((s) => tf.dispose(s));
     }
     cache.score = cache.keypoints.reduce((prev, curr) => (curr.score > prev ? curr.score : prev), 0);
-    const x = cache.keypoints.map((a) => a.position[0]);
-    const y = cache.keypoints.map((a) => a.position[1]);
-    cache.box = [
-      Math.min(...x),
-      Math.min(...y),
-      Math.max(...x) - Math.min(...x),
-      Math.max(...y) - Math.min(...y),
-    ];
-    const xRaw = cache.keypoints.map((a) => a.positionRaw[0]);
-    const yRaw = cache.keypoints.map((a) => a.positionRaw[1]);
-    cache.boxRaw = [
-      Math.min(...xRaw),
-      Math.min(...yRaw),
-      Math.max(...xRaw) - Math.min(...xRaw),
-      Math.max(...yRaw) - Math.min(...yRaw),
-    ];
+    if (cache.keypoints.length > 0) { // only compute box if there are keypoints, otherwise box becomes [Infinity, Infinity, NaN, NaN]
+      const x = cache.keypoints.map((a) => a.position[0]);
+      const y = cache.keypoints.map((a) => a.position[1]);
+      cache.box = [
+        Math.min(...x),
+        Math.min(...y),
+        Math.max(...x) - Math.min(...x),
+        Math.max(...y) - Math.min(...y),
+      ];
+      const xRaw = cache.keypoints.map((a) => a.positionRaw[0]);
+      const yRaw = cache.keypoints.map((a) => a.positionRaw[1]);
+      cache.boxRaw = [
+        Math.min(...xRaw),
+        Math.min(...yRaw),
+        Math.max(...xRaw) - Math.min(...xRaw),
+        Math.max(...yRaw) - Math.min(...yRaw),
+      ];
+    }
     for (const [name, indexes] of Object.entries(coords.connected)) {
       const pt: Point[][] = [];
       for (let i = 0; i < indexes.length - 1; i++) {

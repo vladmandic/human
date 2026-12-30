@@ -79,21 +79,19 @@ export async function tensor(input: Tensor2D, output: HTMLCanvasElement) {
 }
 
 /** meta-function that performs draw for: canvas, face, body, hand */
-export async function all(inCanvas: AnyCanvas, result: Result, drawOptions?: Partial<DrawOptions>) {
+export function all(inCanvas: AnyCanvas, result: Result, drawOptions?: Partial<DrawOptions>) {
   if (!result?.performance || !inCanvas) return null;
   const timeStamp = now();
   const localOptions = mergeDeep(options, drawOptions);
-  const promise = Promise.all([
-    face(inCanvas, result.face, localOptions),
-    body(inCanvas, result.body, localOptions),
-    hand(inCanvas, result.hand, localOptions),
-    object(inCanvas, result.object, localOptions),
-    gesture(inCanvas, result.gesture, localOptions), // gestures do not have buffering
-    // person(inCanvas, result.persons, localOptions); // already included above
-  ]);
+  face(inCanvas, result.face, localOptions);
+  body(inCanvas, result.body, localOptions);
+  hand(inCanvas, result.hand, localOptions);
+  object(inCanvas, result.object, localOptions);
+  gesture(inCanvas, result.gesture, localOptions); // gestures do not have buffering
+  // person(inCanvas, result.persons, localOptions); // already included above
   drawTime = env.perfadd ? drawTime + Math.round(now() - timeStamp) : Math.round(now() - timeStamp);
   result.performance.draw = drawTime;
-  return promise;
+  return null;
 }
 
 /** sets default label templates for face/body/hand/object/gestures */

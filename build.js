@@ -1,10 +1,14 @@
 const fs = require('fs');
 const path = require('path');
+const nodeUtil = require('util'); // eslint-disable-line node/no-deprecated-api
 const log = require('@vladmandic/pilogger'); // eslint-disable-line node/no-unpublished-require
 const Build = require('@vladmandic/build').Build; // eslint-disable-line node/no-unpublished-require
 const APIExtractor = require('@microsoft/api-extractor'); // eslint-disable-line node/no-unpublished-require
 const tf = require('@tensorflow/tfjs-node'); // eslint-disable-line node/no-unpublished-require
 const packageJSON = require('./package.json');
+
+// polyfill for Node 26+ where util.isNullOrUndefined was removed but tfjs-node 4.22 still uses it internally
+if (nodeUtil.isNullOrUndefined === undefined) nodeUtil.isNullOrUndefined = (value) => value === null || value === undefined; // eslint-disable-line node/no-deprecated-api
 
 const logFile = 'test/build.log';
 const modelsOut = 'models/models.json';
@@ -78,7 +82,7 @@ async function analyzeModels() {
     try {
       if (!fs.existsSync(folder)) continue;
       const stat = fs.statSync(folder);
-      if (!stat.isDirectory) continue;
+      if (!stat.isDirectory()) continue;
       const dir = fs.readdirSync(folder);
       const found = dir.map((f) => `file://${folder}/${f}`).filter((f) => f.endsWith('json'));
       log.state('Models', { folder, models: found.length });

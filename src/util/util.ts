@@ -29,8 +29,8 @@ export const now = () => {
 // helper function: checks current config validity
 export function validate(defaults: Partial<Config>, config: Partial<Config>, parent = 'config', msgs: { reason: string, where: string, expected?: string }[] = []) {
   for (const key of Object.keys(config)) {
-    if (typeof config[key] === 'object') {
-      validate(defaults[key], config[key], key, msgs);
+    if (config[key] && typeof config[key] === 'object' && !Array.isArray(config[key])) {
+      validate(defaults[key], config[key] as Partial<Config>, key, msgs);
     } else {
       const defined = defaults && (typeof defaults[key] !== 'undefined');
       if (!defined) msgs.push({ reason: 'unknown property', where: `${parent}.${key} = ${config[key]}` });

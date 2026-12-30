@@ -132,7 +132,7 @@ async function testDetect(human, input, title, checkLeak = true) {
     return false;
   }
   lastOp = `testDetect ${title}`;
-  let detect = {};
+  let detect = null;
   try {
     detect = await human.detect(image, config);
   } catch (err) {

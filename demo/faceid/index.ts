@@ -169,7 +169,7 @@ function drawValidationTests() {
 async function validationLoop(): Promise<H.FaceResult> { // main screen refresh loop
   const interpolated = human.next(human.result); // smoothen result using last-known results
   human.draw.canvas(dom.video, dom.canvas); // draw canvas to screen
-  await human.draw.all(dom.canvas, interpolated); // draw labels, boxes, lines, etc.
+  human.draw.all(dom.canvas, interpolated); // draw labels, boxes, lines, etc.
   const now = human.now();
   ok.drawFPS.val = Math.round(10000 / (now - timestamp.draw)) / 10;
   timestamp.draw = now;

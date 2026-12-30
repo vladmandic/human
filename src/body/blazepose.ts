@@ -47,7 +47,7 @@ function prepareImage(input: Tensor4D, size: number, cropBox?: Box): Tensor {
   if (!input?.shape?.[1] || !input?.shape?.[2]) return input;
   let final: Tensor;
   if (cropBox) {
-    t.cropped = tf.image.cropAndResize(input, [cropBox], [0], [input.shape[1], input.shape[2]]); // if we have cached box use it to crop input
+    t.cropped = tf.image.cropAndResize(input, [[cropBox[1], cropBox[0], cropBox[3], cropBox[2]]], [0], [input.shape[1], input.shape[2]]); // cropBox is [x, y, x2, y2] but cropAndResize expects [y0, x0, y1, x1]
   }
   if (input.shape[1] !== input.shape[2]) { // only pad if width different than height
     const height: [number, number] = [
@@ -91,8 +91,8 @@ function rescaleKeypoints(keypoints: BodyKeypoint[], outputSize: [number, number
     const height = cropBox[3] - cropBox[1];
     for (const kpt of keypoints) {
       kpt.positionRaw = [
-        kpt.positionRaw[0] / height + cropBox[1], // correct offset due to crop
-        kpt.positionRaw[1] / width + cropBox[0], // correct offset due to crop
+        kpt.positionRaw[0] * width + cropBox[0], // map from cropped to full image x space
+        kpt.positionRaw[1] * height + cropBox[1], // map from cropped to full image y space
         kpt.positionRaw[2] as number,
       ];
       kpt.position = [

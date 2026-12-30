@@ -71,6 +71,10 @@ async function warmupCanvas(instance: Human): Promise<Result | undefined> {
         resolve(res);
       }
     };
+    img.onerror = () => {
+      log('Warmup: image load failed');
+      resolve(undefined);
+    };
     if (src) img.src = src;
     else resolve(undefined);
   });
@@ -113,7 +117,7 @@ async function runInference(instance: Human) {
 }
 
 /** Runs pre-compile on all loaded models */
-export async function runCompile(instance: Human) {
+export function runCompile(instance: Human) {
   // @ts-ignore private property
   if (!tf.env().flagRegistry.ENGINE_COMPILE_ONLY) return; // tfjs does not support compile-only inference
   const backendType = tf.getBackend();
@@ -134,7 +138,7 @@ export async function runCompile(instance: Human) {
     }
     const tensor = tf.zeros(shape, dtype);
     try {
-      const res = model.execute(tensor);
+      const res = model.execute(tensor); // note: execute is synchronous, executeAsync returns a Promise
       compiledModels.push(modelName);
       if (Array.isArray(res)) res.forEach((t) => tf.dispose(t));
       else tf.dispose(res);
@@ -143,7 +147,7 @@ export async function runCompile(instance: Human) {
     }
     tf.dispose(tensor);
   }
-  const kernels = await webGLBackend['checkCompileCompletionAsync']();
+  const kernels = webGLBackend['checkCompileCompletionAsync']();
   webGLBackend['getUniformLocations']();
   if (instance.config.debug) log('compile pass:', { models: compiledModels, kernels: kernels.length });
   tf.env().set('ENGINE_COMPILE_ONLY', false);
@@ -167,7 +171,7 @@ export async function warmup(instance: Human, userConfig?: Partial<Config>): Pro
   return new Promise(async (resolve) => {
     await instance.models.load();
     await tf.ready();
-    await runCompile(instance);
+    runCompile(instance);
     const res = await runInference(instance);
     const t1 = now();
     if (instance.config.debug) log('warmup', instance.config.warmup, Math.round(t1 - t0), 'ms');

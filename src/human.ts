@@ -127,6 +127,7 @@ export class Human {
   #numTensors: number;
   #analyzeMemoryLeaks: boolean;
   #checkSanity: boolean;
+  #origAutoBrightness: boolean | undefined;
   // definition end
 
   /** Constructor for **Human** library that is further used for all operations
@@ -153,6 +154,7 @@ export class Human {
     this.#numTensors = 0;
     this.#analyzeMemoryLeaks = false;
     this.#checkSanity = false;
+    this.#origAutoBrightness = undefined;
     this.performance = {};
     this.events = (typeof EventTarget !== 'undefined') ? new EventTarget() : undefined;
     // object that contains all initialized models
@@ -358,7 +360,7 @@ export class Human {
     const kernelArr: { kernel: string, time: number, perc: number }[] = [];
     Object.entries(kernels).forEach((key) => kernelArr.push({ kernel: key[0], time: key[1] as unknown as number, perc: 0 })); // convert to array
     for (const kernel of kernelArr) {
-      kernel.perc = Math.round(1000 * kernel.time / total) / 1000;
+      kernel.perc = total > 0 ? Math.round(1000 * kernel.time / total) / 1000 : 0;
       kernel.time = Math.round(1000 * kernel.time) / 1000;
     }
     kernelArr.sort((a, b) => b.time - a.time); // sort
@@ -377,9 +379,12 @@ export class Human {
    * @returns result - {@link Result}
   */
   async detect(input: Input, userConfig?: Partial<Config>): Promise<Result> {
-    // detection happens inside a promise
+    // detection happens inside a promise so that errors can be resolved as empty result
     this.state = 'detect';
-    return new Promise(async (resolve) => {
+    let resolveDetect: ((result: Result) => void) | undefined;
+    const resultPromise = new Promise<Result>((_resolve) => { resolveDetect = _resolve; });
+    const resolve = (result: Result) => { if (resolveDetect) resolveDetect(result); };
+    const detectAsync = async () => {
       this.state = 'config';
       let timeStamp;
 
@@ -392,7 +397,9 @@ export class Human {
       if (error) {
         log(error, input);
         this.emit('error');
+        this.state = 'idle';
         resolve(empty(error));
+        return;
       }
 
       const timeStart = now();
@@ -417,7 +424,8 @@ export class Human {
 
       timeStamp = now();
       this.config.skipAllowed = await image.skip(this.config, img.tensor);
-      this.config.filter.autoBrightness = (this.config.filter.autoBrightness || false) && this.config.skipAllowed; // disable autoBrightness on scene change
+      if (this.#origAutoBrightness === undefined) this.#origAutoBrightness = this.config.filter.autoBrightness || false;
+      this.config.filter.autoBrightness = this.#origAutoBrightness && this.config.skipAllowed; // disable autoBrightness on scene change but restore configured value on subsequent frames
       if (!this.performance.totalFrames) this.performance.totalFrames = 0;
       if (!this.performance.cachedFrames) this.performance.cachedFrames = 0;
       (this.performance.totalFrames)++;
@@ -534,7 +542,16 @@ export class Human {
       this.emit('detect');
       this.state = 'idle';
       resolve(this.result);
+    };
+    detectAsync().catch((error) => {
+      log('detect error:', error instanceof Error ? error.message : error);
+      if (this.process.tensor && !this.process.tensor.isDisposed) tf.dispose(this.process.tensor); // dispose input tensor if error occurred before normal disposal
+      this.process = { tensor: null, canvas: null };
+      this.emit('error');
+      this.state = 'idle';
+      resolve(empty(String(error)));
     });
+    return resultPromise;
   }
 
   /** Helper function

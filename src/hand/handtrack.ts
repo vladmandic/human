@@ -25,6 +25,8 @@ const inputSize = [[0, 0], [0, 0]];
 
 const classes = ['hand', 'fist', 'pinch', 'point', 'face', 'tip', 'pinchtip'];
 const faceIndex = 4;
+// labels after face class score column is removed from model scores, so that argmax indexes map correctly
+const labelClasses = classes.filter((_class, index) => index !== faceIndex);
 
 const boxExpandFact = 1.6;
 const maxDetectorResolution = 512;
@@ -137,7 +139,7 @@ async function detectHands(input: Tensor4D, config: Config): Promise<HandDetectR
     const boxRaw: Box = box.scale(boxData, detectorExpandFact);
     const boxFull: Box = [Math.trunc(boxData[0] * outputSize[0]), Math.trunc(boxData[1] * outputSize[1]), Math.trunc(boxData[2] * outputSize[0]), Math.trunc(boxData[3] * outputSize[1])];
     const score = scores[nmsIndex];
-    const label = classes[classNum[nmsIndex]] as HandType;
+    const label = labelClasses[classNum[nmsIndex]] as HandType;
     const hand: HandDetectResult = { id: id++, score, box: boxFull, boxRaw, label };
     hands.push(hand);
   }
@@ -222,6 +224,7 @@ export async function predict(input: Tensor4D, config: Config): Promise<HandResu
       }
     }
     for (let i = 0; i < cache.hands.length; i++) { // replace detected boxes with calculated boxes in final output
+      if (cache.hands[i].keypoints.length === 0) continue; // keep detector box if no keypoints were found
       const bbox = box.calc(cache.hands[i].keypoints, outputSize);
       cache.hands[i].box = bbox.box;
       cache.hands[i].boxRaw = bbox.boxRaw;

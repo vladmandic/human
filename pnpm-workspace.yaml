@@ -1,6 +1,9 @@
 allowBuilds:
-  '@tensorflow/tfjs-node': set this to true or false
-  '@tensorflow/tfjs-node-gpu': set this to true or false
-  canvas: set this to true or false
-  core-js: set this to true or false
-  esbuild: set this to true or false
+  '@tensorflow/tfjs-node': true
+  '@tensorflow/tfjs-node-gpu': true
+  canvas: true
+  core-js: true
+  esbuild: true
+patchedDependencies:
+  '@tensorflow/tfjs-node-gpu@4.22.0': patches/@tensorflow__tfjs-node-gpu@4.22.0.patch
+  '@tensorflow/tfjs-node@4.22.0': patches/@tensorflow__tfjs-node@4.22.0.patch

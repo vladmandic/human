@@ -80,7 +80,7 @@ export function scalePoses(poses, [height, width], [inputResolutionHeight, input
       score: score as number,
       part: part as BodyLandmark,
       position: [Math.trunc(position.x * scaleX), Math.trunc(position.y * scaleY)] as Point,
-      positionRaw: [position.x / inputResolutionHeight, position.y / inputResolutionHeight] as Point,
+      positionRaw: [position.x / inputResolutionWidth, position.y / inputResolutionHeight] as Point,
     })),
     annotations: {} as Record<BodyAnnotation, Point[][]>,
   });

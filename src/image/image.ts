@@ -29,6 +29,7 @@ export function reset() {
   last.inputSum = 0;
   last.cacheDiff = 1;
   last.sumMethod = 0;
+  if (last.inputTensor) tf.dispose(last.inputTensor); // dispose cached tensor to avoid leak
   last.inputTensor = undefined;
 }
 
@@ -190,7 +191,6 @@ export async function process(input: Input, config: Config, getTensor: boolean =
       if (config.filter.negative) fx.add('negative');
       if (config.filter.sepia) fx.add('sepia');
       if (config.filter.vintage) fx.add('brownie');
-      if (config.filter.sepia) fx.add('sepia');
       if (config.filter.kodachrome) fx.add('kodachrome');
       if (config.filter.technicolor) fx.add('technicolor');
       if (config.filter.polaroid) fx.add('polaroid');
@@ -234,7 +234,7 @@ export async function process(input: Input, config: Config, getTensor: boolean =
       const tempData = tempCtx.getImageData(0, 0, targetWidth, targetHeight);
       depth = tempData.data.length / targetWidth / targetHeight;
       const arr = new Uint8Array(tempData.data.buffer);
-      pixels = tf.tensor(arr, [targetWidth, targetHeight, depth]);
+      pixels = tf.tensor(arr, [targetHeight, targetWidth, depth]); // image data is row-major [height, width, rgba]
     }
   }
   if (depth === 4) { // rgba to rgb
@@ -324,7 +324,7 @@ export async function skip(config: Partial<Config>, input: Tensor) {
 export async function compare(config: Partial<Config>, input1: Tensor, input2: Tensor): Promise<number> {
   const t: Record<string, Tensor> = {};
   if (!input1 || !input2 || input1.shape.length !== 4 || input1.shape.length !== input2.shape.length) {
-    if (!config.debug) log('invalid input tensor or tensor shapes do not match:', input1.shape, input2.shape);
+    if (!config.debug) log('invalid input tensor or tensor shapes do not match:', input1?.shape, input2?.shape);
     return 0;
   }
   if (input1.shape[0] !== 1 || input2.shape[0] !== 1 || input1.shape[3] !== 3 || input2.shape[3] !== 3) {

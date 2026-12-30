@@ -18,19 +18,16 @@ export function join(faces: FaceResult[], bodies: BodyResult[], hands: HandResul
       }
     }
     if (person.body) { // only try to join hands if body is found
+      const bodyCenter = person.body.box[0] + person.body.box[2] / 2;
       for (const hand of hands) {
-        if (hand.box[0] + hand.box[2] > person.body.box[0] // x within body for left hand
+        const withinBody = hand.box[0] + hand.box[2] > person.body.box[0] // hand box within body
           && hand.box[0] + hand.box[2] < person.body.box[0] + person.body.box[2]
-          && hand.box[1] + hand.box[3] > person.body.box[1] // x within body for left hand
-          && hand.box[1] + hand.box[3] < person.body.box[1] + person.body.box[3]) {
-          if (person.hands) person.hands.left = hand;
-        }
-        if (hand.box[0] < person.body.box[0] + person.body.box[2] // x within body for right hand
-          && hand.box[0] > person.body.box[0]
-          && hand.box[1] + hand.box[3] > person.body.box[1] // x within body for right hand
-          && hand.box[1] + hand.box[3] < person.body.box[1] + person.body.box[3]) {
-          if (person.hands) person.hands.right = hand;
-        }
+          && hand.box[1] + hand.box[3] > person.body.box[1]
+          && hand.box[1] + hand.box[3] < person.body.box[1] + person.body.box[3];
+        if (!withinBody || !person.hands) continue;
+        const handCenter = hand.box[0] + hand.box[2] / 2;
+        if (handCenter <= bodyCenter && !person.hands.left) person.hands.left = hand; // assign by side of body center
+        else if (!person.hands.right) person.hands.right = hand;
       }
     }
     for (const gesture of gestures) { // append all gestures according to ids

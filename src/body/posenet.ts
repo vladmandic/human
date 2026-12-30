@@ -162,7 +162,7 @@ export async function predict(input: Tensor4D, config: Config): Promise<BodyResu
   if (!model?.['executor']) return [];
   const res = tf.tidy(() => {
     if (!model.inputs[0].shape) return [];
-    const resized = tf.image.resizeBilinear(input, [model.inputs[0].shape[2], model.inputs[0].shape[1]]);
+    const resized = tf.image.resizeBilinear(input, [model.inputs[0].shape[1], model.inputs[0].shape[2]]); // resize takes [height, width]
     const normalized = tf.sub(tf.div(tf.cast(resized, 'float32'), 127.5), 1.0);
     const results: Tensor[] = model.execute(normalized, poseNetOutputs) as Tensor[];
     const results3d = results.map((y) => tf.squeeze(y, [0]));
@@ -175,7 +175,7 @@ export async function predict(input: Tensor4D, config: Config): Promise<BodyResu
 
   const decoded = decode(buffers[0], buffers[1], buffers[2], buffers[3], config.body.maxDetected, config.body.minConfidence);
   if (!model.inputs[0].shape) return [];
-  const scaled = utils.scalePoses(decoded, [input.shape[1], input.shape[2]], [model.inputs[0].shape[2], model.inputs[0].shape[1]]);
+  const scaled = utils.scalePoses(decoded, [input.shape[1], input.shape[2]], [model.inputs[0].shape[1], model.inputs[0].shape[2]]);
   return scaled;
 }
 

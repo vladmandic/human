@@ -145,14 +145,17 @@ export class WebCam { // eslint-disable-line @typescript-eslint/no-extraneous-cl
     if (this.config?.height > 0) (requestedConstraints.video as MediaTrackConstraints).height = { ideal: this.config.height };
     if (this.config.id) (requestedConstraints.video as MediaTrackConstraintSet).deviceId = this.config.id;
 
-    // set default event listeners
-    this.element.addEventListener('play', () => { if (this.config.debug) log('webcam', 'play'); });
-    this.element.addEventListener('pause', () => { if (this.config.debug) log('webcam', 'pause'); });
-    this.element.addEventListener('click', async () => { // pause when clicked on screen and resume on next click
-      if (!this.element || !this.stream) return;
-      if (this.element.paused) await this.element.play();
-      else this.element.pause();
-    });
+    // set default event listeners (only once per element to avoid duplicates when restarting webcam on same element)
+    if (!this.element.hasAttribute('data-human-webcam')) {
+      this.element.setAttribute('data-human-webcam', 'true');
+      this.element.addEventListener('play', () => { if (this.config.debug) log('webcam', 'play'); });
+      this.element.addEventListener('pause', () => { if (this.config.debug) log('webcam', 'pause'); });
+      this.element.addEventListener('click', async () => { // pause when clicked on screen and resume on next click
+        if (!this.element || !this.stream) return;
+        if (this.element.paused) await this.element.play();
+        else this.element.pause();
+      });
+    }
 
     // get webcam and set it to run in dom element
     if (!navigator?.mediaDevices) {

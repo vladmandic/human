@@ -122,11 +122,15 @@ export async function predict(image: Tensor4D, config: Config): Promise<ObjectRe
     const normT = tf.div(resizeT, constants.tf255);
     const transposeT = tf.transpose(normT, [0, 3, 1, 2]);
 
-    let objectT;
-    if (config.object.enabled) objectT = model.execute(transposeT);
+    const objectT: Tensor[] | null = config.object.enabled ? model.execute(transposeT) as Tensor[] : null;
     lastTime = now();
 
-    const obj = await process(objectT as Tensor[], outputSize as [number, number], config);
+    if (!objectT) {
+      tf.dispose([resizeT, normT, transposeT]);
+      resolve([]);
+      return;
+    }
+    const obj = await process(objectT, outputSize as [number, number], config);
     last = obj;
     tf.dispose([resizeT, normT, transposeT, ...objectT]);
     resolve(obj);

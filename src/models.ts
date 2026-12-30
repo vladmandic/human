@@ -164,7 +164,7 @@ export class Models {
     for (const [model, promise] of Object.entries(m)) {
       if (promise?.['then']) promise['then']((val) => this.models[model] = val);
     }
-    await Promise.all(Object.values(m)); // wait so this function does not resolve prematurely
+    await Promise.all(Object.values(m).filter((promise): promise is Promise<GraphModel> => typeof promise?.['then'] === 'function')); // wait so this function does not resolve prematurely
   }
 
   list() {

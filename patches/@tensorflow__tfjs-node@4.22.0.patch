@@ -1,0 +1,26 @@
+diff --git a/dist/kernels/TopK.js b/dist/kernels/TopK.js
+index c701385358f97171c7294dc55dbb7b373abc2231..b0bdbc02e946cdcca4fe9ccdd8b27eed5ebadc63 100644
+--- a/dist/kernels/TopK.js
++++ b/dist/kernels/TopK.js
+@@ -18,7 +18,7 @@
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.topKConfig = void 0;
+ var tfjs_1 = require("@tensorflow/tfjs");
+-var util_1 = require("util");
++var util_1 = require("util"); if (typeof util_1.isNullOrUndefined !== "function") { util_1.isNullOrUndefined = function (v) { return v === null || v === undefined; }; }
+ var nodejs_kernel_backend_1 = require("../nodejs_kernel_backend");
+ exports.topKConfig = {
+     kernelName: tfjs_1.TopK,
+diff --git a/dist/nodejs_kernel_backend.js b/dist/nodejs_kernel_backend.js
+index 988ea4e668b1c2bb29640fc0184893325629f675..6df8802657f228c7bba4c6ee9058fceec244d85d 100644
+--- a/dist/nodejs_kernel_backend.js
++++ b/dist/nodejs_kernel_backend.js
+@@ -70,7 +70,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.ensureTensorflowBackend = exports.createOpAttr = exports.createTensorsTypeOpAttr = exports.getTFDType = exports.nodeBackend = exports.NodeJSKernelBackend = void 0;
+ var tf = require("@tensorflow/tfjs");
+ var tfjs_1 = require("@tensorflow/tfjs");
+-var util_1 = require("util");
++var util_1 = require("util"); if (typeof util_1.isNullOrUndefined !== "function") { util_1.isNullOrUndefined = function (v) { return v === null || v === undefined; }; }
+ var int64_tensors_1 = require("./int64_tensors");
+ // tslint:disable-next-line:no-require-imports
+ var messages = require('./proto/api_pb');

@@ -57,19 +57,21 @@ export async function predict(input: Tensor, config: Config): Promise<HandResult
       box[2] -= box[0];
       box[3] -= box[1];
       boxRaw = [box[0] / (input.shape[2] || 0), box[1] / (input.shape[1] || 0), box[2] / (input.shape[2] || 0), box[3] / (input.shape[1] || 0)];
-    } else { // otherwise use box from prediction
-      box = predictions[i].box ? [
+    } else if (predictions[i].box) { // otherwise use box from prediction
+      box = [
         Math.trunc(Math.max(0, predictions[i].box.topLeft[0])),
         Math.trunc(Math.max(0, predictions[i].box.topLeft[1])),
         Math.trunc(Math.min((input.shape[2] || 0), predictions[i].box.bottomRight[0]) - Math.max(0, predictions[i].box.topLeft[0])),
         Math.trunc(Math.min((input.shape[1] || 0), predictions[i].box.bottomRight[1]) - Math.max(0, predictions[i].box.topLeft[1])),
-      ] : [0, 0, 0, 0];
+      ];
       boxRaw = [
         (predictions[i].box.topLeft[0]) / (input.shape[2] || 0),
         (predictions[i].box.topLeft[1]) / (input.shape[1] || 0),
         (predictions[i].box.bottomRight[0] - predictions[i].box.topLeft[0]) / (input.shape[2] || 0),
         (predictions[i].box.bottomRight[1] - predictions[i].box.topLeft[1]) / (input.shape[1] || 0),
       ];
+    } else { // neither landmarks nor prediction box available
+      box = [0, 0, 0, 0];
     }
     const landmarks = fingerPose.analyze(keypoints);
     hands.push({

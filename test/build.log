@@ -21,3 +21,25 @@
 2026-12-30 10:07:01 [35mSTATE:[39m Compile: {"name":"demo/typescript","format":"esm","platform":"browser","input":"demo/typescript/index.ts","output":"demo/typescript/index.js","files":1,"inputBytes":6313,"outputBytes":2964} 
 2026-12-30 10:07:01 [35mSTATE:[39m Compile: {"name":"demo/faceid","format":"esm","platform":"browser","input":"demo/faceid/index.ts","output":"demo/faceid/index.js","files":2,"inputBytes":17506,"outputBytes":9391} 
 2026-12-30 10:07:01 [35mSTATE:[39m Compile: {"name":"demo/tracker","format":"esm","platform":"browser","input":"demo/tracker/index.ts","output":"demo/tracker/index.js","files":2,"inputBytes":54375,"outputBytes":22797} 
+2026-12-30 10:07:08 [35mSTATE:[39m Lint: {"locations":["**/*.json","src/**/*.ts","test/**/*.js","demo/**/*.js","**/*.md"],"files":174,"errors":0,"warnings":0} 
+2026-12-30 10:07:09 [35mSTATE:[39m ChangeLog: {"repository":"https://github.com/vladmandic/human","branch":"main","output":"CHANGELOG.md"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Copy: {"input":"node_modules/@vladmandic/tfjs/types/tfjs-core.d.ts","output":"types/tfjs-core.d.ts"} 
+2026-12-30 10:07:09 [36mINFO: [39m Done... 
+2026-12-30 10:07:09 [35mSTATE:[39m Copy: {"input":"node_modules/@vladmandic/tfjs/types/tfjs.d.ts","output":"types/tfjs.esm.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Copy: {"input":"src/types/tsconfig.json","output":"types/tsconfig.json"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Copy: {"input":"src/types/eslint.json","output":"types/.eslintrc.json"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Copy: {"input":"src/types/tfjs.esm.d.ts","output":"dist/tfjs.esm.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Filter: {"input":"types/tfjs-core.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m API-Extractor: {"succeeeded":true,"errors":0,"warnings":0} 
+2026-12-30 10:07:09 [35mSTATE:[39m Filter: {"input":"types/human.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Write: {"output":"dist/human.esm-nobundle.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Write: {"output":"dist/human.esm.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Write: {"output":"dist/human.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Write: {"output":"dist/human.node-gpu.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Write: {"output":"dist/human.node.d.ts"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Write: {"output":"dist/human.node-wasm.d.ts"} 
+2026-12-30 10:07:09 [36mINFO: [39m Analyze models: {"folders":8,"result":"models/models.json"} 
+2026-12-30 10:07:09 [35mSTATE:[39m Models {"folder":"./models","models":12} 
+2026-12-30 10:07:09 [35mSTATE:[39m Models {"folder":"../human-models/models","models":44} 
+2026-12-30 10:07:10 [35mSTATE:[39m Models: {"count":45,"totalSize":201234763} 
+2026-12-30 10:07:10 [36mINFO: [39m Human Build complete... {"logFile":"test/build.log"} 

@@ -24,9 +24,9 @@ export interface ModelInfo {
 
 export const modelStats: Record<string, ModelInfo> = {};
 
-async function httpHandler(url: string, init?: RequestInit): Promise<Response | null> {
-  if (options.debug) log('load model fetch:', url, init);
-  return fetch(url, init);
+async function httpHandler(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  if (options.debug) log('load model fetch:', input, init);
+  return fetch(input, init);
 }
 
 export function setModelLoadOptions(config: Config) {
@@ -59,7 +59,7 @@ export async function loadModel(modelPath: string | undefined): Promise<GraphMod
   }
   modelStats[shortModelName].inCache = (options.cacheSupported && options.cacheModels) && Object.keys(cachedModels).includes(cachedModelName); // is model found in cache
   modelStats[shortModelName].url = modelStats[shortModelName].inCache ? cachedModelName : modelUrl;
-  const tfLoadOptions = typeof fetch === 'undefined' ? {} : { fetchFunc: (url: string, init?: RequestInit) => httpHandler(url, init) };
+  const tfLoadOptions = typeof fetch === 'undefined' ? {} : { fetchFunc: (input: RequestInfo | URL, init?: RequestInit) => httpHandler(input, init) };
   let model: GraphModel = new tf.GraphModel(modelStats[shortModelName].url, tfLoadOptions) as unknown as GraphModel; // create model prototype and decide if load from cache or from original modelurl
   modelStats[shortModelName].loaded = false;
   try {

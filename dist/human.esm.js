@@ -33456,9 +33456,9 @@ var options = {
   modelBasePath: ""
 };
 var modelStats = {};
-async function httpHandler(url, init4) {
-  if (options.debug) log("load model fetch:", url, init4);
-  return fetch(url, init4);
+async function httpHandler(input, init4) {
+  if (options.debug) log("load model fetch:", input, init4);
+  return fetch(input, init4);
 }
 function setModelLoadOptions(config3) {
   options.cacheModels = config3.cacheModels;
@@ -33490,7 +33490,7 @@ async function loadModel(modelPath) {
   }
   modelStats[shortModelName].inCache = options.cacheSupported && options.cacheModels && Object.keys(cachedModels).includes(cachedModelName);
   modelStats[shortModelName].url = modelStats[shortModelName].inCache ? cachedModelName : modelUrl;
-  const tfLoadOptions = typeof fetch === "undefined" ? {} : { fetchFunc: (url, init4) => httpHandler(url, init4) };
+  const tfLoadOptions = typeof fetch === "undefined" ? {} : { fetchFunc: (input, init4) => httpHandler(input, init4) };
   let model23 = new Bl(modelStats[shortModelName].url, tfLoadOptions);
   modelStats[shortModelName].loaded = false;
   try {
@@ -33522,7 +33522,7 @@ async function loadModel(modelPath) {
 }
 
 // package.json
-var version = "3.3.6";
+var version = "3.4.1";
 
 // src/tfjs/humangl.ts
 var config2 = {
